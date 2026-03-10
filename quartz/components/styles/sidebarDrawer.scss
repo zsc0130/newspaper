@@ -30,10 +30,9 @@ body[data-slug] .page {
   width: 44px;
   height: 44px;
   border-radius: 999px;
-  background: rgba(247, 242, 231, 0.94);
+  background: #f7f2e8;
   border: 1px solid rgba(123, 38, 30, 0.18);
   box-shadow: 0 10px 30px rgba(41, 29, 16, 0.12);
-  backdrop-filter: blur(10px);
   display: inline-flex;
   flex-direction: column;
   justify-content: center;
@@ -53,7 +52,7 @@ body[data-slug] .page {
 
   &:hover {
     transform: translateY(-1px);
-    background: rgba(252, 248, 240, 0.98);
+    background: #fbf7ef;
     box-shadow: 0 14px 34px rgba(41, 29, 16, 0.16);
   }
 }
@@ -107,8 +106,7 @@ body[data-slug] .page {
   height: 100dvh !important;
   padding: 1.2rem 1rem 1.2rem 1rem !important;
   margin: 0;
-  background:
-    linear-gradient(180deg, rgba(249, 244, 235, 0.98) 0%, rgba(245, 239, 229, 0.98) 100%);
+  background: linear-gradient(180deg, #f7f2e8 0%, #efe7da 100%);
   opacity: 0;
   pointer-events: none;
   transition: transform 0.24s ease, opacity 0.24s ease;
