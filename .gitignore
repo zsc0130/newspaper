@@ -6,6 +6,11 @@ prof
 tsconfig.tsbuildinfo
 .obsidian
 .quartz-cache
+.npm-cache
+.pycache
+.skill-staging
 private/
 .replit
 replit.nix
+inbox/processed/*
+!inbox/processed/.gitkeep

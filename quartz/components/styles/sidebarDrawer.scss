@@ -1,0 +1,182 @@
+@use "../../styles/variables.scss" as *;
+
+:root {
+  --drawer-width: min(320px, 86vw);
+}
+
+body[data-slug] .page {
+  max-width: 1720px;
+}
+
+.page > #quartz-body > .center > .page-header > header {
+  display: block;
+  margin: 0;
+  padding: 0;
+  height: 0;
+  min-height: 0;
+  overflow: visible;
+}
+
+.sidebar-drawer-toggle,
+.sidebar-drawer-scrim {
+  border: 0;
+  padding: 0;
+}
+
+.sidebar-drawer-toggle {
+  position: fixed;
+  top: 1rem;
+  z-index: 60;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(247, 242, 231, 0.94);
+  border: 1px solid rgba(123, 38, 30, 0.18);
+  box-shadow: 0 10px 30px rgba(41, 29, 16, 0.12);
+  backdrop-filter: blur(10px);
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+
+  span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: var(--dark);
+    border-radius: 999px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    background: rgba(252, 248, 240, 0.98);
+    box-shadow: 0 14px 34px rgba(41, 29, 16, 0.16);
+  }
+}
+
+.sidebar-drawer-toggle-left {
+  left: 1rem;
+}
+
+.sidebar-drawer-toggle-right {
+  right: 1rem;
+}
+
+.sidebar-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(17, 20, 17, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+:root[left-sidebar="open"] .sidebar-drawer-scrim,
+:root[right-sidebar="open"] .sidebar-drawer-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.page > #quartz-body {
+  @media all and ($desktop) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "grid-header"
+      "grid-center"
+      "grid-footer" !important;
+  }
+
+  @media all and ($tablet) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "grid-header"
+      "grid-center"
+      "grid-footer" !important;
+  }
+}
+
+.page > #quartz-body .sidebar.left,
+.page > #quartz-body .sidebar.right {
+  position: fixed !important;
+  width: var(--drawer-width);
+  height: 100dvh !important;
+  padding: 1.2rem 1rem 1.2rem 1rem !important;
+  margin: 0;
+  background:
+    linear-gradient(180deg, rgba(249, 244, 235, 0.98) 0%, rgba(245, 239, 229, 0.98) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.24s ease, opacity 0.24s ease;
+  z-index: 50;
+  overflow-y: auto;
+}
+
+.page > #quartz-body .sidebar.left {
+  inset: 0 auto 0 0;
+  border-right: 1px solid rgba(123, 38, 30, 0.12);
+  box-shadow: 20px 0 42px rgba(41, 29, 16, 0.12);
+  transform: translateX(calc(-100% - 1rem));
+}
+
+.page > #quartz-body .sidebar.right {
+  inset: 0 0 0 auto;
+  border-left: 1px solid rgba(123, 38, 30, 0.12);
+  box-shadow: -20px 0 42px rgba(41, 29, 16, 0.12);
+  transform: translateX(calc(100% + 1rem));
+}
+
+:root[left-sidebar="open"] .page > #quartz-body .sidebar.left {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.page > #quartz-body .sidebar.right > * {
+  width: 100%;
+}
+
+:root[right-sidebar="open"] .page > #quartz-body .sidebar.right {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.page > #quartz-body .sidebar.left .page-title {
+  margin-top: 3.3rem;
+}
+
+.page > #quartz-body .sidebar.right {
+  padding-top: 4.8rem !important;
+}
+
+:root[left-sidebar="open"] .sidebar-drawer-toggle-left,
+:root[right-sidebar="open"] .sidebar-drawer-toggle-right {
+  span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  span:nth-child(2) {
+    opacity: 0;
+  }
+
+  span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+}
+
+@media all and ($mobile) {
+  .page > #quartz-body .sidebar.left,
+  .page > #quartz-body .sidebar.right {
+    width: min(92vw, 360px);
+    padding-top: 1rem !important;
+  }
+
+  .page > #quartz-body .sidebar.right {
+    padding-top: 4.6rem !important;
+  }
+}

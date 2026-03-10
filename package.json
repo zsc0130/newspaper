@@ -1,19 +1,25 @@
 {
-  "name": "@jackyzha0/quartz",
-  "description": "🌱 publish your digital garden and notes as a website",
+  "name": "newspaper-quartz-studio",
+  "description": "AI Markdown to newspaper-style Quartz publishing studio",
   "private": true,
   "version": "4.5.2",
   "type": "module",
   "author": "jackyzha0 <j.zhao2k19@gmail.com>",
   "license": "MIT",
-  "homepage": "https://quartz.jzhao.xyz",
+  "homepage": "https://zsc0130.github.io/newspaper",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jackyzha0/quartz.git"
+    "url": "https://github.com/zsc0130/newspaper.git"
   },
   "scripts": {
     "quartz": "./quartz/bootstrap-cli.mjs",
+    "build": "npx quartz build",
+    "serve": "npx quartz build --serve",
     "docs": "npx quartz build --serve -d docs",
+    "publish:auto": "python3 tools/publish_auto.py",
+    "publish:md": "python3 tools/publish_from_md.py",
+    "publish:text": "python3 tools/publish_from_text.py",
+    "rebuild:indexes": "python3 tools/rebuild_indexes.py",
     "check": "tsc --noEmit && npx prettier . --check",
     "format": "npx prettier . --write",
     "test": "tsx --test",
@@ -24,6 +30,8 @@
     "node": ">=22"
   },
   "keywords": [
+    "newspaper",
+    "ai-publishing",
     "site generator",
     "ssg",
     "digital-garden",

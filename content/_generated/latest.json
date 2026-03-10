@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-03-10T23:32:23",
+  "items": [
+    {
+      "title": "编辑台便笺：为什么保留栏目、专题与归档",
+      "description": "栏目、专题、标签与时间归档并不是重复导航，而是让一篇文章在不同阅读路径下被重新发现的编辑基础设施。",
+      "date": "2026-03-10",
+      "tags": [
+        "notes",
+        "workflow",
+        "llm"
+      ],
+      "section": "notes",
+      "topic": "llm",
+      "slug": "2026-03-10-article-277779c37b0a",
+      "slugPath": "articles/2026/03/2026-03-10-article-277779c37b0a",
+      "url": "/articles/2026/03/2026-03-10-article-277779c37b0a",
+      "source": "content/articles/2026/03/2026-03-10-article-277779c37b0a.md",
+      "featured": false,
+      "draft": false
+    },
+    {
+      "title": "策略梯度学习速记",
+      "description": "策略梯度学习速记 策略梯度方法直接对策略参数进行优化，目标是最大化期望回报。与价值函数方法相比， 它在连续动作空间中更直观，也更容易与神经网络端到端结合。 本文整理了 REINFORCE 的核心推导、常见方差降低技巧，以及在实现时容易踩坑的细节： 1. 回报标准化与基线函数如何影响训练稳定性 2. log-prob 累积与梯度方向的一致性检查 3...",
+      "date": "2026-03-10",
+      "tags": [
+        "rl",
+        "policy-gradient"
+      ],
+      "section": "learning",
+      "topic": "rl",
+      "slug": "2026-03-10-article-1d3fbeeb8768",
+      "slugPath": "articles/2026/03/2026-03-10-article-1d3fbeeb8768",
+      "url": "/articles/2026/03/2026-03-10-article-1d3fbeeb8768",
+      "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768.md",
+      "featured": true,
+      "draft": false
+    },
+    {
+      "title": "研究问题应该如何占版：一次编辑试验",
+      "description": "面对一篇研究问题定义稿，哪些段落应该做头条，哪些应该压缩成 brief，这其实是在训练一种更像编辑部的 AI 排版判断。",
+      "date": "2026-03-10",
+      "tags": [
+        "research",
+        "engineering",
+        "editorial"
+      ],
+      "section": "research",
+      "topic": "engineering",
+      "slug": "2026-03-10-article-1d3fbeeb8768-4",
+      "slugPath": "articles/2026/03/2026-03-10-article-1d3fbeeb8768-4",
+      "url": "/articles/2026/03/2026-03-10-article-1d3fbeeb8768-4",
+      "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-4.md",
+      "featured": true,
+      "draft": false
+    },
+    {
+      "title": "把研究问题排成头版：报纸模式设计笔记",
+      "description": "记录 newspaper mode 的设计原则：不是把 markdown 机械转成网页，而是先决定主次、横向版面与信息节奏，再交给 Quartz 渲染。",
+      "date": "2026-03-10",
+      "tags": [
+        "layout",
+        "editorial",
+        "engineering"
+      ],
+      "section": "coding",
+      "topic": "engineering",
+      "slug": "2026-03-10-article-1d3fbeeb8768-2",
+      "slugPath": "articles/2026/03/2026-03-10-article-1d3fbeeb8768-2",
+      "url": "/articles/2026/03/2026-03-10-article-1d3fbeeb8768-2",
+      "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-2.md",
+      "featured": false,
+      "draft": false
+    },
+    {
+      "title": "从零搭建 AI Markdown 发报系统",
+      "description": "这是一份工程侧综述，说明如何把内容整理、frontmatter 补全、目录归档、聚合索引与 Quartz build 串成单命令发布链路。",
+      "date": "2026-03-10",
+      "tags": [
+        "automation",
+        "llm",
+        "engineering"
+      ],
+      "section": "coding",
+      "topic": "llm",
+      "slug": "2026-03-10-article-1d3fbeeb8768-3",
+      "slugPath": "articles/2026/03/2026-03-10-article-1d3fbeeb8768-3",
+      "url": "/articles/2026/03/2026-03-10-article-1d3fbeeb8768-3",
+      "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-3.md",
+      "featured": false,
+      "draft": false
+    }
+  ]
+}
