@@ -53,6 +53,7 @@ export const defaultContentPageLayout: PageLayout = {
       ],
     }),
     Component.ThemeSwitcher(),
+    Component.HoverFocusControls(),
     Component.Explorer(),
   ],
   right: [
@@ -86,6 +87,7 @@ export const defaultListPageLayout: PageLayout = {
       ],
     }),
     Component.ThemeSwitcher(),
+    Component.HoverFocusControls(),
     Component.Explorer(),
   ],
   right: [],

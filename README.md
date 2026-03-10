@@ -331,6 +331,7 @@ Article pages now render in a newspaper-style layout instead of a plain blog pos
 - why-it-matters intro
 - editor note
 - reading-time hint
+- hover-focus reading aid
 - section/topic rail
 - full report area
 
@@ -370,7 +371,18 @@ LaTeX input is converted into markdown before publication, with support for:
 - common inline emphasis commands
 - inline and display math blocks
 
-## 12) AI-Agent Integration
+## 12) Hover Focus Reading Aid
+
+The left sidebar includes a `Hover Focus` panel with:
+
+- sentence-level hover highlighting
+- soft light-only highlight colors
+- slight text enlargement on hover
+- a larger custom pointer cursor for visual tracking
+
+This is intended as an ADHD-friendly reading aid for dense pages and long articles.
+
+## 13) AI-Agent Integration
 
 Any local AI agent can call these stable CLI interfaces:
 
@@ -402,7 +414,7 @@ If the source markdown lives outside this repository, output still goes to the s
 <source-project>/newspaper/
 ```
 
-## 13) FAQ
+## 14) FAQ
 
 ### Q1: Build fails with `npx quartz build` not found or missing deps
 

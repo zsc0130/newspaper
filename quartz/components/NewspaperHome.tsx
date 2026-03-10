@@ -121,7 +121,7 @@ export default (() => {
     const currentSlug = (fileData.slug ?? "index") as FullSlug
 
     return (
-      <section class={classNames(displayClass, "newspaper-home")}>
+      <section class={classNames(displayClass, "newspaper-home")} data-hover-focus-scope="home">
         <div class="masthead-ribbon">
           <div class="ribbon-group">
             <span>AI Edited</span>

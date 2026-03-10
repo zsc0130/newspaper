@@ -163,7 +163,11 @@ export default (() => {
 
     if (!isArticleSlug(articleSlug)) {
       const content = htmlToJsx(fileData.filePath!, tree) as ComponentChildren
-      return <article class={classNames(displayClass, ...baseClasses)}>{content}</article>
+      return (
+        <article class={classNames(displayClass, ...baseClasses)} data-hover-focus-scope="standard">
+          {content}
+        </article>
+      )
     }
 
     const editorial = loadEditorial(articleSlug)
@@ -399,7 +403,9 @@ export default (() => {
               <p class="story-kicker">Full Report</p>
               <h2>Complete Article</h2>
             </div>
-            <div class="article-body-copy">{content}</div>
+            <div class="article-body-copy" data-hover-focus-scope="article">
+              {content}
+            </div>
           </div>
         </section>
       </article>

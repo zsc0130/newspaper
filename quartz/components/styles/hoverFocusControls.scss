@@ -1,0 +1,209 @@
+@use "../../styles/variables.scss" as *;
+
+:root,
+:root[data-hover-focus-color="sand"] {
+  --hover-focus-bg: rgba(209, 185, 136, 0.32);
+  --hover-focus-border: rgba(150, 116, 68, 0.24);
+  --hover-focus-shadow: rgba(122, 96, 53, 0.24);
+  --hover-focus-ink: #1f1813;
+}
+
+:root[data-hover-focus-color="sage"] {
+  --hover-focus-bg: rgba(153, 185, 163, 0.28);
+  --hover-focus-border: rgba(86, 124, 103, 0.22);
+  --hover-focus-shadow: rgba(71, 110, 93, 0.22);
+  --hover-focus-ink: #1b2620;
+}
+
+:root[data-hover-focus-color="rose"] {
+  --hover-focus-bg: rgba(205, 166, 158, 0.28);
+  --hover-focus-border: rgba(151, 97, 88, 0.22);
+  --hover-focus-shadow: rgba(127, 81, 75, 0.2);
+  --hover-focus-ink: #281815;
+}
+
+:root[data-hover-focus-color="sky"] {
+  --hover-focus-bg: rgba(164, 193, 212, 0.28);
+  --hover-focus-border: rgba(94, 137, 165, 0.22);
+  --hover-focus-shadow: rgba(77, 124, 153, 0.22);
+  --hover-focus-ink: #16232c;
+}
+
+.hover-focus-controls {
+  margin-top: 0.35rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--news-ui-border, rgba(123, 38, 30, 0.18));
+  background: var(--news-ui-bg, #f7f2e8);
+  box-shadow: 0 16px 30px -28px var(--news-ui-shadow, rgba(41, 29, 16, 0.12));
+  display: grid;
+  gap: 0.75rem;
+}
+
+.hover-focus-head,
+.hover-focus-palette-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+  align-items: end;
+}
+
+.hover-focus-kicker,
+.hover-focus-current,
+.hover-focus-note {
+  margin: 0;
+}
+
+.hover-focus-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  color: var(--darkgray);
+}
+
+.hover-focus-current,
+.hover-focus-note {
+  font-size: 0.82rem;
+  color: var(--darkgray);
+}
+
+.hover-focus-note {
+  line-height: 1.55;
+}
+
+.hover-focus-toggle-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.hover-focus-toggle,
+.hover-focus-color {
+  border: 1px solid var(--news-ui-border, rgba(123, 38, 30, 0.18));
+  background: rgba(255, 255, 255, 0.74);
+  color: var(--dark);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.hover-focus-toggle {
+  padding: 0.68rem 0.8rem;
+  font-size: 0.88rem;
+}
+
+.hover-focus-toggle:hover,
+.hover-focus-color:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 22px -18px rgba(58, 41, 23, 0.24);
+}
+
+.hover-focus-toggle.is-active,
+.hover-focus-color.is-active {
+  border-color: var(--secondary);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 16px 28px -18px rgba(58, 41, 23, 0.28);
+}
+
+.hover-focus-palette {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.hover-focus-color {
+  display: grid;
+  grid-template-columns: 2.35rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.62rem 0.72rem;
+  text-align: left;
+}
+
+.hover-focus-color-copy {
+  display: grid;
+  gap: 0.14rem;
+
+  strong,
+  span {
+    display: block;
+  }
+
+  strong {
+    font-size: 0.86rem;
+  }
+
+  span {
+    font-size: 0.73rem;
+    color: var(--darkgray);
+    line-height: 1.45;
+  }
+}
+
+.hover-focus-swatch {
+  display: block;
+  width: 2.05rem;
+  height: 2.05rem;
+  border-radius: 0.8rem 0.42rem 0.78rem 0.38rem;
+  border: 1px solid rgba(88, 71, 47, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.hover-focus-swatch-sand {
+  background: linear-gradient(180deg, rgba(229, 212, 179, 0.95), rgba(212, 188, 137, 0.72));
+}
+
+.hover-focus-swatch-sage {
+  background: linear-gradient(180deg, rgba(198, 220, 205, 0.95), rgba(153, 185, 163, 0.72));
+}
+
+.hover-focus-swatch-rose {
+  background: linear-gradient(180deg, rgba(229, 205, 200, 0.95), rgba(205, 166, 158, 0.72));
+}
+
+.hover-focus-swatch-sky {
+  background: linear-gradient(180deg, rgba(207, 224, 235, 0.95), rgba(164, 193, 212, 0.72));
+}
+
+:root[data-hover-focus="on"] {
+  --hover-focus-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M12.4 27.4c-.9 0-1.7-.7-1.7-1.7V12.5c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v6.1-9.2c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v8.6-7.4c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v8.1-5.3c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v11.2c0 2.5-1.1 4.3-3.3 5.3l-4.6 2.1c-.7.3-1.6.4-2.4.2-.9-.2-1.7-.7-2.4-1.4l-3.5-3.8c-.7-.7-.6-1.8 0-2.5.7-.7 1.8-.7 2.5 0l1.3 1.3v-6.6z' fill='%23fef7ea' stroke='%23624d3b' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 8 2, pointer;
+}
+
+:root[data-hover-focus="on"] [data-hover-focus-scope],
+:root[data-hover-focus="on"] [data-hover-focus-scope] * {
+  cursor: var(--hover-focus-cursor);
+}
+
+[data-hover-focus-scope] .hover-focus-unit {
+  transition:
+    background 0.16s ease,
+    box-shadow 0.16s ease,
+    color 0.16s ease,
+    font-size 0.16s ease,
+    letter-spacing 0.16s ease;
+  border-radius: 0.34em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+:root[data-hover-focus="on"] [data-hover-focus-scope] .hover-focus-unit {
+  padding: 0 0.03em;
+}
+
+:root[data-hover-focus="on"] [data-hover-focus-scope] .hover-focus-unit:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 24%, var(--hover-focus-bg) 24%, var(--hover-focus-bg) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--hover-focus-border),
+    0 10px 18px -16px var(--hover-focus-shadow);
+  color: var(--hover-focus-ink);
+  font-size: 1.045em;
+  letter-spacing: 0.008em;
+}
+
+:root[data-hover-focus="on"] article.newspaper-article .article-body-copy .hover-focus-unit:hover {
+  text-shadow: 0 0 0 currentColor;
+}
+
+@media all and ($mobile) {
+  .hover-focus-color {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+}

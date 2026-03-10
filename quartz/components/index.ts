@@ -26,6 +26,7 @@ import ConditionalRender from "./ConditionalRender"
 import NewspaperHome from "./NewspaperHome"
 import SidebarDrawer from "./SidebarDrawer"
 import ThemeSwitcher from "./ThemeSwitcher"
+import HoverFocusControls from "./HoverFocusControls"
 
 export {
   ArticleTitle,
@@ -56,4 +57,5 @@ export {
   NewspaperHome,
   SidebarDrawer,
   ThemeSwitcher,
+  HoverFocusControls,
 }
