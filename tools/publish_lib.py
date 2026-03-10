@@ -882,6 +882,62 @@ def create_file_protocol_aliases(site_root: Path) -> None:
         )
 
 
+def resolve_file_protocol_href(reference: str, html_path: Path) -> str:
+    parts = urlsplit(reference)
+    if (
+        parts.scheme
+        or parts.netloc
+        or reference.startswith("/")
+        or reference.startswith("#")
+        or not parts.path
+    ):
+        return reference
+
+    source_dir = html_path.parent.resolve()
+    candidate = (source_dir / parts.path).resolve()
+    target_path: Path | None = None
+
+    if not Path(parts.path).suffix:
+        html_candidate = candidate.with_suffix(".html")
+        index_candidate = candidate / "index.html"
+        if html_candidate.exists():
+            target_path = html_candidate
+        elif index_candidate.exists():
+            target_path = index_candidate
+    elif candidate.exists():
+        target_path = candidate
+
+    if target_path is None:
+        return reference
+
+    relative_target = os.path.relpath(target_path, source_dir).replace(os.sep, "/")
+    if relative_target == ".":
+        relative_target = "index.html"
+
+    return urlunsplit(("", "", relative_target, parts.query, parts.fragment))
+
+
+def rewrite_file_protocol_links(site_root: Path) -> None:
+    public_root = site_root / "public"
+    if not public_root.exists():
+        return
+
+    def replace_href(match: re.Match[str], html_path: Path) -> str:
+        url = match.group("url")
+        rewritten = resolve_file_protocol_href(url, html_path)
+        return f'{match.group("attr")}{match.group("quote")}{rewritten}{match.group("quote")}'
+
+    for html_path in public_root.rglob("*.html"):
+        original = html_path.read_text(encoding="utf-8")
+        rewritten = re.sub(
+            r'(?P<attr>\bhref=)(?P<quote>["\'])(?P<url>[^"\']+)(?P=quote)',
+            lambda match: replace_href(match, html_path),
+            original,
+        )
+        if rewritten != original:
+            html_path.write_text(rewritten, encoding="utf-8")
+
+
 def rebuild_indexes(site_root: Path | None = None, limit: int = 12) -> dict[str, Any]:
     paths = make_site_paths(site_root or ENGINE_ROOT)
     ensure_site_skeleton(paths)
@@ -1049,6 +1105,7 @@ def run_quartz_build(site_root: Path | None = None) -> dict[str, Any]:
 
     if process.returncode == 0:
         create_file_protocol_aliases(site_root)
+        rewrite_file_protocol_links(site_root)
 
     return {
         "command": " ".join(cmd),
