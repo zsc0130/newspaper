@@ -7,30 +7,39 @@ import { classNames } from "../util/lang"
 const isArticlePage = (slug?: string) => slug?.startsWith("articles/") ?? false
 
 const SidebarDrawer: QuartzComponent = ({ displayClass, fileData }: QuartzComponentProps) => {
-  const showRightDrawer = fileData.slug !== "index" && !isArticlePage(fileData.slug)
+  const articlePage = isArticlePage(fileData.slug)
+  const showRightDrawer = fileData.slug !== "index" && !articlePage
+  const leftLabel = articlePage ? "目录" : "导航"
+  const rightLabel = fileData.slug === "index" ? "导引" : "工具"
 
   return (
     <>
       <button
         class={classNames(displayClass, "sidebar-drawer-toggle", "sidebar-drawer-toggle-left")}
         type="button"
-        aria-label="Toggle navigation drawer"
-        title="Toggle navigation drawer"
+        aria-label={leftLabel}
+        title={leftLabel}
       >
-        <span></span>
-        <span></span>
-        <span></span>
+        <span class="drawer-icon" aria-hidden="true">
+          <span class="drawer-icon-line"></span>
+          <span class="drawer-icon-line"></span>
+          <span class="drawer-icon-line"></span>
+        </span>
+        <span class="drawer-label">{leftLabel}</span>
       </button>
       {showRightDrawer ? (
         <button
           class={classNames(displayClass, "sidebar-drawer-toggle", "sidebar-drawer-toggle-right")}
           type="button"
-          aria-label="Toggle utility drawer"
-          title="Toggle utility drawer"
+          aria-label={rightLabel}
+          title={rightLabel}
         >
-          <span></span>
-          <span></span>
-          <span></span>
+          <span class="drawer-icon" aria-hidden="true">
+            <span class="drawer-icon-line"></span>
+            <span class="drawer-icon-line"></span>
+            <span class="drawer-icon-line"></span>
+          </span>
+          <span class="drawer-label">{rightLabel}</span>
         </button>
       ) : null}
       <button

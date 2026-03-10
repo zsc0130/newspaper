@@ -102,6 +102,7 @@ export default (() => {
     const newsWire = remainingStories.slice(2, 8)
     const sectionRows = sections.slice(0, 3)
     const hotTags = tags.slice(0, 8)
+    const visibleTags = hotTags.slice(0, 4)
     const archiveRows = archives.slice(0, 6)
     const currentSlug = (fileData.slug ?? "index") as FullSlug
 
@@ -198,22 +199,27 @@ export default (() => {
           <article class="home-hero home-empty">No published article yet.</article>
         )}
 
-        <section class="news-block wire-block">
-          <h3>News Wire</h3>
-          <div class="wire-grid">
-            {newsWire.map((item) => (
-              <article class="wire-card" key={item.slugPath}>
-                <p class="meta">{item.date}</p>
-                <h4>
-                  <a class="internal" href={toLink(currentSlug, item.slugPath)}>
-                    {item.title}
-                  </a>
-                </h4>
-                <p>{item.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        {newsWire.length > 0 ? (
+          <details class="news-block fold-block wire-block">
+            <summary>
+              <span>News Wire</span>
+              <span>{newsWire.length} items</span>
+            </summary>
+            <div class="wire-grid">
+              {newsWire.map((item) => (
+                <article class="wire-card" key={item.slugPath}>
+                  <p class="meta">{item.date}</p>
+                  <h4>
+                    <a class="internal" href={toLink(currentSlug, item.slugPath)}>
+                      {item.title}
+                    </a>
+                  </h4>
+                  <p>{item.description}</p>
+                </article>
+              ))}
+            </div>
+          </details>
+        ) : null}
 
         <section class="news-block desk-block">
           <h3>Section Desk</h3>
@@ -242,11 +248,15 @@ export default (() => {
           </div>
         </section>
 
-        <section class="news-block reference-strip">
+        <details class="news-block fold-block reference-strip">
+          <summary>
+            <span>Topics & Archive</span>
+            <span>{hotTags.length} tags / {archiveRows.length} windows</span>
+          </summary>
           <div class="reference-panel">
             <h3>Topics & Tags</h3>
             <ul class="hot-tags">
-              {hotTags.map((row) => (
+              {visibleTags.map((row) => (
                 <li key={row.tag}>
                   <a class="internal" href={toLink(currentSlug, `tags/${row.tag}`)}>
                     {row.tag}
@@ -269,7 +279,7 @@ export default (() => {
               ))}
             </ul>
           </div>
-        </section>
+        </details>
       </section>
     )
   }

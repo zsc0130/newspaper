@@ -208,14 +208,14 @@ article.newspaper-article {
     }
   }
 
-  .newspaper-front {
+  .reader-guide {
     display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.2fr) minmax(250px, 0.9fr);
-    gap: 1rem;
-    padding: 1.1rem 0 0;
-    align-items: start;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(260px, 0.95fr);
+    gap: 0.95rem;
+    padding: 1rem 0 0.2rem;
   }
 
+  .guide-card,
   .lead-story,
   .feature-card,
   .brief-card,
@@ -224,6 +224,96 @@ article.newspaper-article {
     background: rgba(255, 255, 255, 0.55);
     border: 1px solid rgba(110, 78, 40, 0.24);
     box-shadow: 0 18px 30px -28px rgba(45, 32, 20, 0.48);
+  }
+
+  .guide-card {
+    padding: 0.95rem 1rem;
+
+    h2 {
+      margin: 0.2rem 0 0.5rem;
+      font-size: 1.26rem;
+      line-height: 1.1;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+      line-height: 1.65;
+    }
+  }
+
+  .guide-points,
+  .guide-jump-list,
+  .article-jump-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.55rem;
+
+    li {
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+
+    a.is-active,
+    a:hover {
+      color: var(--accent);
+      border-bottom-color: rgba(123, 38, 30, 0.35);
+    }
+
+    .level-3 {
+      margin-left: 0.55rem;
+      font-size: 0.94rem;
+    }
+  }
+
+  .guide-progress,
+  .progress-panel {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .reading-progress-track {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(94, 69, 38, 0.12);
+  }
+
+  .reading-progress-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(123, 38, 30, 0.95), rgba(189, 112, 58, 0.8));
+    transition: width 0.16s ease;
+  }
+
+  .guide-progress-meta,
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: baseline;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+
+  .newspaper-front {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.2fr) minmax(250px, 0.9fr);
+    gap: 1rem;
+    padding: 1.1rem 0 0;
+    align-items: start;
   }
 
   .lead-story {
@@ -298,13 +388,40 @@ article.newspaper-article {
     }
   }
 
+  .briefs-details {
+    margin-top: 1rem;
+    border-top: 1px dashed rgba(110, 78, 40, 0.3);
+    padding-top: 0.85rem;
+
+    > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(110, 78, 40, 0.24);
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 18px 30px -28px rgba(45, 32, 20, 0.48);
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    strong,
+    span {
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+  }
+
   .brief-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.9rem;
     padding-top: 0.9rem;
-    border-top: 1px dashed rgba(110, 78, 40, 0.3);
-    margin-top: 1rem;
   }
 
   .newspaper-body {
@@ -320,6 +437,9 @@ article.newspaper-article {
     display: grid;
     gap: 0.85rem;
     align-content: start;
+    position: sticky;
+    top: 5rem;
+    align-self: start;
   }
 
   .sidebar-panel {
@@ -331,6 +451,12 @@ article.newspaper-article {
 
     a {
       font-size: 0.95rem;
+    }
+  }
+
+  .jump-panel {
+    ol {
+      margin-top: 0.2rem;
     }
   }
 
@@ -412,6 +538,7 @@ article.newspaper-article {
     padding: 1.1rem;
 
     .newspaper-masthead,
+    .reader-guide,
     .newspaper-front,
     .newspaper-body {
       grid-template-columns: 1fr;
@@ -431,6 +558,10 @@ article.newspaper-article {
     .article-body-copy {
       column-count: 1;
     }
+
+    .body-sidebar {
+      position: static;
+    }
   }
 
   @media all and ($mobile) {
@@ -440,6 +571,7 @@ article.newspaper-article {
 
     .newspaper-banner,
     .newspaper-masthead,
+    .reader-guide,
     .newspaper-front,
     .newspaper-body,
     .report-header {
@@ -464,7 +596,8 @@ article.newspaper-article {
     .feature-strip,
     .briefing-rail,
     .brief-grid,
-    .body-sidebar {
+    .body-sidebar,
+    .guide-card {
       margin-top: 0.9rem;
     }
 

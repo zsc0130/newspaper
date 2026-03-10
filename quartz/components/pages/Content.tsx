@@ -2,6 +2,8 @@ import fs from "node:fs"
 import path from "node:path"
 import { Root, RootContent } from "hast"
 import { ComponentChildren } from "preact"
+// @ts-ignore
+import readingAidScript from "../scripts/newspaperReading.inline"
 import { htmlToJsx } from "../../util/jsx"
 import { clone } from "../../util/clone"
 import { classNames } from "../../util/lang"
@@ -32,6 +34,12 @@ interface EditorialPayload {
   keyPoints?: string[]
   intro?: string
   source?: string
+}
+
+interface ArticleHeading {
+  id: string
+  text: string
+  level: number
 }
 
 const SITE_ROOT = process.env.QUARTZ_SITE_ROOT ?? process.cwd()
@@ -93,6 +101,51 @@ function toLink(current: FullSlug, slugPath: string): string {
   return resolveRelative(current, slugPath as FullSlug)
 }
 
+function nodeText(node: any): string {
+  if (!node) {
+    return ""
+  }
+
+  if (node.type === "text" && typeof node.value === "string") {
+    return node.value
+  }
+
+  if (!Array.isArray(node.children)) {
+    return ""
+  }
+
+  return node.children.map((child: any) => nodeText(child)).join("").replace(/\s+/g, " ").trim()
+}
+
+function collectHeadings(node: any, bucket: ArticleHeading[] = []): ArticleHeading[] {
+  if (!node) {
+    return bucket
+  }
+
+  if (
+    node.type === "element" &&
+    (node.tagName === "h2" || node.tagName === "h3") &&
+    typeof node.properties?.id === "string"
+  ) {
+    const text = nodeText(node)
+    if (text) {
+      bucket.push({
+        id: node.properties.id,
+        text,
+        level: Number(String(node.tagName).replace("h", "")),
+      })
+    }
+  }
+
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) {
+      collectHeadings(child, bucket)
+    }
+  }
+
+  return bucket
+}
+
 export default (() => {
   const Content: QuartzComponent = ({ fileData, tree, displayClass }: QuartzComponentProps) => {
     const baseClasses: string[] = ["popover-hint", ...(fileData.frontmatter?.cssclasses ?? [])]
@@ -111,6 +164,7 @@ export default (() => {
     const editorial = loadEditorial(articleSlug)
     const trimmedTree = stripLeadingTitle(tree as Root)
     const content = htmlToJsx(fileData.filePath!, trimmedTree) as ComponentChildren
+    const headings = collectHeadings(trimmedTree).slice(0, 8)
 
     const title = editorial?.title ?? fileData.frontmatter?.title ?? "Untitled Article"
     const deck = editorial?.deck ?? fileData.frontmatter?.description ?? ""
@@ -127,6 +181,10 @@ export default (() => {
     const briefs = editorial?.briefs ?? []
     const highlights = editorial?.highlights ?? []
     const keyPoints = editorial?.keyPoints ?? []
+    const quickHighlights = (highlights.length > 0 ? highlights : [intro || deck]).filter(Boolean).slice(0, 3)
+    const essentialPoints = (keyPoints.length > 0 ? keyPoints : features.map((item) => item.title))
+      .filter(Boolean)
+      .slice(0, 4)
 
     return (
       <article class={classNames(displayClass, ...baseClasses, "newspaper-article")}>
@@ -173,6 +231,49 @@ export default (() => {
           </aside>
         </header>
 
+        <section class="reader-guide">
+          <article class="guide-card guide-intro">
+            <p class="story-kicker">Quick Guide</p>
+            <h2>先看这里</h2>
+            <p>{intro || deck || "先抓住主题、重点与跳读路线，再进入全文。"}</p>
+          </article>
+
+          <article class="guide-card">
+            <p class="story-kicker">抓住这几件事</p>
+            <ol class="guide-points">
+              {essentialPoints.map((item, index) => (
+                <li key={`essential-${index}`}>{item}</li>
+              ))}
+            </ol>
+          </article>
+
+          <article class="guide-card guide-jumps">
+            <p class="story-kicker">跳读地图</p>
+            <div class="guide-progress">
+              <div class="reading-progress-track" aria-hidden="true">
+                <span class="reading-progress-fill"></span>
+              </div>
+              <div class="guide-progress-meta">
+                <strong class="reading-progress-value">0%</strong>
+                <span class="reading-current">导读区</span>
+              </div>
+            </div>
+            <ol class="guide-jump-list">
+              {headings.length > 0 ? (
+                headings.map((heading) => (
+                  <li class={`level-${heading.level}`} key={heading.id}>
+                    <a href={`#${heading.id}`} class="internal" data-target={heading.id}>
+                      {heading.text}
+                    </a>
+                  </li>
+                ))
+              ) : (
+                quickHighlights.map((item, index) => <li key={`highlight-${index}`}>{item}</li>)
+              )}
+            </ol>
+          </article>
+        </section>
+
         <section class="newspaper-front">
           <article class="lead-story">
             <p class="story-kicker">Lead Story</p>
@@ -196,7 +297,7 @@ export default (() => {
             <div class="briefing-block">
               <p class="story-kicker">Highlights</p>
               <ul>
-                {(highlights.length > 0 ? highlights : [intro]).map((item, index) => (
+                {quickHighlights.map((item, index) => (
                   <li key={`highlight-${index}`}>{item}</li>
                 ))}
               </ul>
@@ -216,19 +317,54 @@ export default (() => {
         </section>
 
         {briefs.length > 0 ? (
-          <section class="brief-grid">
-            {briefs.map((brief, index) => (
-              <article class="brief-card" key={`${brief.title}-${index}`}>
-                <p class="story-kicker">Brief {index + 1}</p>
-                <h3>{brief.title}</h3>
-                <p>{brief.summary}</p>
-              </article>
-            ))}
-          </section>
+          <details class="briefs-details">
+            <summary>
+              <div>
+                <p class="story-kicker">Secondary Desk</p>
+                <strong>延伸线索与次要版块</strong>
+              </div>
+              <span>{briefs.length} brief{briefs.length > 1 ? "s" : ""}</span>
+            </summary>
+            <div class="brief-grid">
+              {briefs.map((brief, index) => (
+                <article class="brief-card" key={`${brief.title}-${index}`}>
+                  <p class="story-kicker">Brief {index + 1}</p>
+                  <h3>{brief.title}</h3>
+                  <p>{brief.summary}</p>
+                </article>
+              ))}
+            </div>
+          </details>
         ) : null}
 
         <section class="newspaper-body">
           <div class="body-sidebar">
+            <div class="sidebar-panel progress-panel">
+              <p class="story-kicker">Reading Progress</p>
+              <div class="reading-progress-track" aria-hidden="true">
+                <span class="reading-progress-fill"></span>
+              </div>
+              <div class="progress-meta">
+                <strong class="reading-progress-value">0%</strong>
+                <span class="reading-current">正文开篇</span>
+              </div>
+            </div>
+
+            {headings.length > 0 ? (
+              <div class="sidebar-panel jump-panel">
+                <p class="story-kicker">Jump Map</p>
+                <ol class="article-jump-list">
+                  {headings.map((heading) => (
+                    <li class={`level-${heading.level}`} key={`sidebar-${heading.id}`}>
+                      <a href={`#${heading.id}`} class="internal" data-target={heading.id}>
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+
             <div class="sidebar-panel">
               <p class="story-kicker">Section Desk</p>
               <a class="internal" href={toLink(currentSlug, `sections/${section}`)}>
@@ -256,5 +392,7 @@ export default (() => {
   }
 
   Content.css = style
+  Content.beforeDOMLoaded = readingAidScript
+  Content.afterDOMLoaded = readingAidScript
   return Content
 }) satisfies QuartzComponentConstructor

@@ -310,6 +310,35 @@
     }
   }
 
+  .fold-block {
+    border-top: 1px solid var(--rule);
+    padding-top: 0.65rem;
+
+    > summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 0 0.65rem;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    > summary span:last-child {
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+  }
+
   .wire-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -364,6 +393,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.9rem;
+
+    > summary {
+      grid-column: 1 / -1;
+    }
   }
 
   .reference-panel {
