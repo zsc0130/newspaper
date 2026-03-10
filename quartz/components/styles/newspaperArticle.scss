@@ -41,7 +41,8 @@ article.newspaper-article {
   --accent: #7b261e;
 
   position: relative;
-  overflow: hidden;
+  overflow: visible;
+  isolation: isolate;
   border: 1px solid var(--rule);
   box-shadow: 0 18px 48px var(--paper-shadow);
   background:
@@ -437,6 +438,7 @@ article.newspaper-article {
     display: grid;
     gap: 0.85rem;
     align-content: start;
+    height: fit-content;
     position: sticky;
     top: 5rem;
     align-self: start;
