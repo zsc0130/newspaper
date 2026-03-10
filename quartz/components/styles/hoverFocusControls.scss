@@ -40,7 +40,8 @@
 }
 
 .hover-focus-head,
-.hover-focus-palette-head {
+.hover-focus-palette-head,
+.hover-focus-status-row {
   display: flex;
   justify-content: space-between;
   gap: 0.7rem;
@@ -61,13 +62,33 @@
 }
 
 .hover-focus-current,
-.hover-focus-note {
+.hover-focus-note,
+.hover-focus-shortcut {
   font-size: 0.82rem;
   color: var(--darkgray);
 }
 
 .hover-focus-note {
   line-height: 1.55;
+}
+
+.hover-focus-status-row {
+  align-items: center;
+  padding: 0.15rem 0 0.05rem;
+}
+
+.hover-focus-shortcut {
+  margin: 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+}
+
+:root[data-hover-focus-lock="locked"] {
+  --hover-focus-glow: rgba(136, 88, 47, 0.16);
+}
+
+:root[data-hover-focus-lock="free"] {
+  --hover-focus-glow: transparent;
 }
 
 .hover-focus-toggle-row {
@@ -178,27 +199,53 @@
     box-shadow 0.16s ease,
     color 0.16s ease,
     font-size 0.16s ease,
-    letter-spacing 0.16s ease;
+    letter-spacing 0.16s ease,
+    opacity 0.16s ease,
+    filter 0.16s ease;
   border-radius: 0.34em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+:root[data-hover-focus="on"] [data-hover-focus-scope] .hover-focus-block {
+  transition:
+    opacity 0.16s ease,
+    filter 0.16s ease,
+    transform 0.16s ease;
 }
 
 :root[data-hover-focus="on"] [data-hover-focus-scope] .hover-focus-unit {
   padding: 0 0.03em;
 }
 
-:root[data-hover-focus="on"] [data-hover-focus-scope] .hover-focus-unit:hover {
+:root[data-hover-focus="on"] [data-hover-focus-scope].is-hover-focus-engaged .hover-focus-block.is-hover-focus-block-dimmed {
+  opacity: 0.76;
+  filter: saturate(0.84);
+}
+
+:root[data-hover-focus="on"] [data-hover-focus-scope].is-hover-focus-engaged .hover-focus-unit.is-dimmed {
+  opacity: 0.68;
+  filter: saturate(0.78);
+}
+
+:root[data-hover-focus="on"] [data-hover-focus-scope] .hover-focus-unit:hover,
+:root[data-hover-focus="on"] [data-hover-focus-scope] .hover-focus-unit.is-active,
+:root[data-hover-focus="on"] [data-hover-focus-scope] .hover-focus-unit.is-locked {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 24%, var(--hover-focus-bg) 24%, var(--hover-focus-bg) 100%);
   box-shadow:
     inset 0 0 0 1px var(--hover-focus-border),
-    0 10px 18px -16px var(--hover-focus-shadow);
+    0 10px 18px -16px var(--hover-focus-shadow),
+    0 0 0 0.15rem var(--hover-focus-glow);
   color: var(--hover-focus-ink);
   font-size: 1.045em;
   letter-spacing: 0.008em;
+  opacity: 1;
+  filter: none;
 }
 
-:root[data-hover-focus="on"] article.newspaper-article .article-body-copy .hover-focus-unit:hover {
+:root[data-hover-focus="on"] article.newspaper-article .article-body-copy .hover-focus-unit:hover,
+:root[data-hover-focus="on"] article.newspaper-article .article-body-copy .hover-focus-unit.is-active,
+:root[data-hover-focus="on"] article.newspaper-article .article-body-copy .hover-focus-unit.is-locked {
   text-shadow: 0 0 0 currentColor;
 }
 

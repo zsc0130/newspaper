@@ -2,6 +2,8 @@ const HOVER_FOCUS_MODE_KEY = "newspaper-hover-focus-mode"
 const HOVER_FOCUS_COLOR_KEY = "newspaper-hover-focus-color"
 const DEFAULT_MODE = "off"
 const DEFAULT_COLOR = "sand"
+const HOVER_UNIT_SELECTOR = ".hover-focus-unit"
+const HOVER_SCOPE_SELECTOR = "[data-hover-focus-scope]"
 const MODE_LABELS: Record<string, string> = {
   on: "开启",
   off: "关闭",
@@ -37,6 +39,22 @@ const SKIP_SELECTOR = [
   "style",
   ".katex",
 ]
+const LOCK_LABELS = {
+  free: "未锁定",
+  locked: "已锁定",
+}
+
+const hoverFocusState: {
+  activeUnit: HTMLElement | null
+  activeScope: HTMLElement | null
+  activeBlock: HTMLElement | null
+  lockedUnit: HTMLElement | null
+} = {
+  activeUnit: null,
+  activeScope: null,
+  activeBlock: null,
+  lockedUnit: null,
+}
 
 const registerHoverFocusCleanup = (fn: () => void) => {
   if (typeof window.addCleanup === "function") {
@@ -148,6 +166,7 @@ const decorateHoverScope = (scope: Element) => {
       return
     }
     block.dataset.hoverFocusDecorated = "true"
+    block.classList.add("hover-focus-block")
 
     const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
     const nodes: Text[] = []
@@ -161,6 +180,109 @@ const decorateHoverScope = (scope: Element) => {
 
     nodes.forEach((node) => wrapTextNodeUnits(node))
   })
+}
+
+const resolveMode = () => document.documentElement.getAttribute("data-hover-focus") ?? DEFAULT_MODE
+
+const updateLockStatus = () => {
+  const status = hoverFocusState.lockedUnit ? "locked" : "free"
+  document.documentElement.setAttribute("data-hover-focus-lock", status)
+  for (const node of document.getElementsByClassName("hover-focus-lock-value")) {
+    node.textContent = LOCK_LABELS[status]
+  }
+}
+
+const resolveScope = (element: Element | null): HTMLElement | null => {
+  if (!(element instanceof HTMLElement)) {
+    return null
+  }
+  return element.closest(HOVER_SCOPE_SELECTOR) as HTMLElement | null
+}
+
+const resolveBlock = (element: Element | null): HTMLElement | null => {
+  if (!(element instanceof HTMLElement)) {
+    return null
+  }
+  return element.closest(".hover-focus-block") as HTMLElement | null
+}
+
+const clearRenderedFocus = () => {
+  const scope = hoverFocusState.activeScope
+  if (scope) {
+    scope.classList.remove("is-hover-focus-engaged")
+    for (const unit of scope.querySelectorAll(HOVER_UNIT_SELECTOR)) {
+      unit.classList.remove("is-active", "is-dimmed", "is-locked")
+    }
+    for (const block of scope.querySelectorAll(".hover-focus-block")) {
+      block.classList.remove("is-hover-focus-block-active", "is-hover-focus-block-dimmed")
+    }
+  }
+
+  hoverFocusState.activeUnit = null
+  hoverFocusState.activeScope = null
+  hoverFocusState.activeBlock = null
+}
+
+const clearFocus = (resetLock = true) => {
+  clearRenderedFocus()
+  if (resetLock) {
+    hoverFocusState.lockedUnit = null
+  }
+  updateLockStatus()
+}
+
+const renderFocusedUnit = (unit: HTMLElement, lockUnit = false) => {
+  const scope = resolveScope(unit)
+  if (!scope) {
+    return
+  }
+
+  const block = resolveBlock(unit)
+  clearRenderedFocus()
+
+  scope.classList.add("is-hover-focus-engaged")
+  for (const scopeUnit of scope.querySelectorAll(HOVER_UNIT_SELECTOR)) {
+    if (scopeUnit === unit) {
+      scopeUnit.classList.add("is-active")
+      scopeUnit.classList.remove("is-dimmed")
+    } else {
+      scopeUnit.classList.remove("is-active", "is-locked")
+      scopeUnit.classList.add("is-dimmed")
+    }
+  }
+
+  for (const scopeBlock of scope.querySelectorAll(".hover-focus-block")) {
+    if (scopeBlock === block) {
+      scopeBlock.classList.add("is-hover-focus-block-active")
+      scopeBlock.classList.remove("is-hover-focus-block-dimmed")
+    } else {
+      scopeBlock.classList.remove("is-hover-focus-block-active")
+      scopeBlock.classList.add("is-hover-focus-block-dimmed")
+    }
+  }
+
+  if (lockUnit) {
+    hoverFocusState.lockedUnit = unit
+    unit.classList.add("is-locked")
+  } else {
+    unit.classList.remove("is-locked")
+  }
+
+  hoverFocusState.activeUnit = unit
+  hoverFocusState.activeScope = scope
+  hoverFocusState.activeBlock = block
+  updateLockStatus()
+}
+
+const activateUnit = (unit: HTMLElement, options: { lock?: boolean } = {}) => {
+  if (resolveMode() !== "on") {
+    return
+  }
+  const shouldLock = options.lock === true
+  if (hoverFocusState.lockedUnit && !shouldLock && hoverFocusState.lockedUnit !== unit) {
+    return
+  }
+  renderFocusedUnit(unit, shouldLock || hoverFocusState.lockedUnit === unit)
 }
 
 const applyHoverFocusState = (mode: string, color: string) => {
@@ -190,6 +312,14 @@ const applyHoverFocusState = (mode: string, color: string) => {
     const isActive = element.dataset.hoverFocusColor === resolvedColor
     element.classList.toggle("is-active", isActive)
     element.setAttribute("aria-pressed", isActive ? "true" : "false")
+  }
+
+  if (resolvedMode !== "on") {
+    clearFocus(true)
+  } else if (hoverFocusState.lockedUnit) {
+    renderFocusedUnit(hoverFocusState.lockedUnit, true)
+  } else {
+    updateLockStatus()
   }
 }
 
@@ -225,6 +355,70 @@ const setupHoverFocus = () => {
     element.dataset.hoverFocusBound = "true"
     element.addEventListener("click", onClick)
     registerHoverFocusCleanup(() => element.removeEventListener("click", onClick))
+  }
+
+  const onPointerOver = (event: Event) => {
+    if (resolveMode() !== "on" || hoverFocusState.lockedUnit) {
+      return
+    }
+    const target = event.target instanceof Element ? event.target.closest(HOVER_UNIT_SELECTOR) : null
+    if (!(target instanceof HTMLElement)) {
+      return
+    }
+    activateUnit(target)
+  }
+
+  const onPointerOut = (event: Event) => {
+    if (resolveMode() !== "on" || hoverFocusState.lockedUnit) {
+      return
+    }
+
+    const target = event.target instanceof Element ? event.target.closest(HOVER_UNIT_SELECTOR) : null
+    if (!(target instanceof HTMLElement)) {
+      return
+    }
+
+    const related = event instanceof MouseEvent ? event.relatedTarget : null
+    const nextTarget = related instanceof Element ? related.closest(HOVER_UNIT_SELECTOR) : null
+    if (nextTarget) {
+      return
+    }
+
+    clearFocus(false)
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (resolveMode() !== "on") {
+      return
+    }
+
+    if (event.key === "Escape") {
+      clearFocus(true)
+      return
+    }
+
+    if (event.key !== "Alt") {
+      return
+    }
+
+    const target = hoverFocusState.activeUnit
+    if (!target || hoverFocusState.lockedUnit === target) {
+      return
+    }
+    activateUnit(target, { lock: true })
+  }
+
+  if (document.body.dataset.hoverFocusEventsBound !== "true") {
+    document.body.dataset.hoverFocusEventsBound = "true"
+    document.addEventListener("pointerover", onPointerOver)
+    document.addEventListener("pointerout", onPointerOut)
+    document.addEventListener("keydown", onKeyDown)
+    registerHoverFocusCleanup(() => {
+      document.body.dataset.hoverFocusEventsBound = "false"
+      document.removeEventListener("pointerover", onPointerOver)
+      document.removeEventListener("pointerout", onPointerOut)
+      document.removeEventListener("keydown", onKeyDown)
+    })
   }
 }
 

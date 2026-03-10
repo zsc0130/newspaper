@@ -13,7 +13,7 @@ const HOVER_COLORS = [
 
 const HoverFocusControls: QuartzComponent = ({ displayClass }: QuartzComponentProps) => {
   return (
-    <section class={classNames(displayClass, "hover-focus-controls")}> 
+    <section class={classNames(displayClass, "hover-focus-controls")}>
       <div class="hover-focus-head">
         <p class="hover-focus-kicker">Hover Focus</p>
         <p class="hover-focus-current">
@@ -29,6 +29,13 @@ const HoverFocusControls: QuartzComponent = ({ displayClass }: QuartzComponentPr
         <button type="button" class="hover-focus-toggle" data-hover-focus-value="off">
           关闭
         </button>
+      </div>
+
+      <div class="hover-focus-status-row">
+        <p class="hover-focus-current">
+          锁定 <strong class="hover-focus-lock-value">未锁定</strong>
+        </p>
+        <p class="hover-focus-shortcut">Alt/Option 锁定，Esc 解除</p>
       </div>
 
       <div class="hover-focus-palette-head">
