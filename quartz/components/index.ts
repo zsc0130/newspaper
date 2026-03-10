@@ -25,6 +25,7 @@ import Flex from "./Flex"
 import ConditionalRender from "./ConditionalRender"
 import NewspaperHome from "./NewspaperHome"
 import SidebarDrawer from "./SidebarDrawer"
+import ThemeSwitcher from "./ThemeSwitcher"
 
 export {
   ArticleTitle,
@@ -54,4 +55,5 @@ export {
   ConditionalRender,
   NewspaperHome,
   SidebarDrawer,
+  ThemeSwitcher,
 }
