@@ -25,6 +25,22 @@
   "keyPoints": [
     "Main Story"
   ],
+  "takeaways": [
+    "这篇笔记记录的是一个界面判断：我们真正想要的不是博客，而是“版面”。 当一份 markdown 被送进系统时，首先要被理解成若干信息块：头条、次重点、背景条、短讯、导引。 排版系统不是简单按段落顺序铺开，而是先做“主次编辑”，再做“空间分配”。 这也解释了为什么同样一份内容，在 newspaper...",
+    "Main Story"
+  ],
+  "whyItMatters": "这篇笔记记录的是一个界面判断：我们真正想要的不是博客，而是“版面”。 当一份 markdown 被送进系统时，首先要被理解成若干信息块：头条、次重点、背景条、短讯、导引。 排版系统不是简单按段落顺序铺开，而是先做“主次编辑”，再做“空间分配”。 这也解释了为什么同样一份内容，在 newspaper mode 下要优先抓住： 1...",
+  "editorNote": "Editor prioritized 'Main Story' as the main lead and kept 0 feature block(s) plus 0 brief block(s) for fast scanning.",
+  "priorityMap": [
+    {
+      "title": "Main Story",
+      "score": 11,
+      "size": "lead",
+      "rank": 1
+    }
+  ],
+  "readingTimeMinutes": 1,
   "intro": "这篇笔记记录的是一个界面判断：我们真正想要的不是博客，而是“版面”。 当一份 markdown 被送进系统时，首先要被理解成若干信息块：头条、次重点、背景条、短讯、导引。 排版系统不是简单按段落顺序铺开，而是先做“主次编辑”，再做“空间分配”。 这也解释了为什么同样一份内容，在 newspaper mode 下要优先抓住： 1. 哪个问题最值得占大版 2. 哪些说明更适合做边栏 3. 哪些材料应该退到 brief 区...",
-  "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-2.md"
+  "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-2.md",
+  "sourceFormat": "markdown"
 }

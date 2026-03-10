@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -12,8 +13,25 @@ import unicodedata
 from urllib.parse import urlsplit, urlunsplit
 from dataclasses import dataclass
 from datetime import date, datetime
+from html import escape as html_escape
 from pathlib import Path
 from typing import Any
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+from reportlab.platypus import (
+    ListFlowable,
+    ListItem,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+)
 
 ENGINE_ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,6 +61,8 @@ class PublishRequest:
     topic: str | None = None
     keep_original: bool = False
     site_root: Path | None = None
+    source_format: str = "markdown"
+    export_pdf: bool = False
 
 
 @dataclass(frozen=True)
@@ -50,11 +70,13 @@ class SitePaths:
     root: Path
     content: Path
     articles: Path
+    issues: Path
     sections: Path
     topics: Path
     generated: Path
     inbox_processed: Path
     output: Path
+    pdf_output: Path
 
 
 def make_site_paths(root: Path) -> SitePaths:
@@ -64,11 +86,13 @@ def make_site_paths(root: Path) -> SitePaths:
         root=root,
         content=content,
         articles=content / "articles",
+        issues=content / "issues",
         sections=content / "sections",
         topics=content / "topics",
         generated=content / "_generated",
         inbox_processed=root / "inbox" / "processed",
         output=root / "public",
+        pdf_output=root / "output" / "pdf",
     )
 
 
@@ -107,12 +131,15 @@ def default_site_root_for_input(input_path: Path | None) -> Path:
 
 def ensure_site_skeleton(paths: SitePaths) -> None:
     paths.articles.mkdir(parents=True, exist_ok=True)
+    paths.issues.mkdir(parents=True, exist_ok=True)
     paths.sections.mkdir(parents=True, exist_ok=True)
     paths.topics.mkdir(parents=True, exist_ok=True)
     paths.generated.mkdir(parents=True, exist_ok=True)
     paths.inbox_processed.mkdir(parents=True, exist_ok=True)
+    paths.pdf_output.mkdir(parents=True, exist_ok=True)
 
     ensure_index_page(paths)
+    ensure_issue_landing_page(paths)
 
     for section, description in DEFAULT_SECTIONS.items():
         ensure_section_page(paths, section, description)
@@ -127,6 +154,7 @@ def ensure_site_skeleton(paths: SitePaths) -> None:
         "tags.json": {"generatedAt": "", "tags": []},
         "sections.json": {"generatedAt": "", "sections": []},
         "featured.json": {"generatedAt": "", "items": []},
+        "issues.json": {"generatedAt": "", "items": []},
     }
 
     for filename, payload in defaults.items():
@@ -150,6 +178,24 @@ description: "AI-ready publishing homepage."
 ---
 
 Daily auto-generated newspaper homepage.
+""",
+        encoding="utf-8",
+    )
+
+
+def ensure_issue_landing_page(paths: SitePaths) -> None:
+    index_path = paths.issues / "index.md"
+    if index_path.exists():
+        return
+
+    index_path.write_text(
+        """---
+title: "Editions"
+description: "Collected newspaper issues and curated editions."
+slug: "issues"
+---
+
+Collected newspaper issues and curated editions.
 """,
         encoding="utf-8",
     )
@@ -271,6 +317,23 @@ def sync_topic_collection_page(paths: SitePaths, topic: str, items: list[dict[st
         description=existing_description,
         slug=f"topics/{safe_topic}",
         taxonomy_tag=f"topic/{safe_topic}",
+        items=items,
+    )
+    path.write_text(content, encoding="utf-8")
+
+
+def sync_issue_collection_page(paths: SitePaths, items: list[dict[str, Any]]) -> None:
+    path = paths.issues / "index.md"
+    description = "Collected newspaper issues and curated editions."
+    if path.exists():
+        frontmatter, _body = split_frontmatter(path.read_text(encoding="utf-8"))
+        description = str(frontmatter.get("description") or description)
+
+    content = render_collection_page(
+        title="Editions",
+        description=description,
+        slug="issues",
+        taxonomy_tag="editions",
         items=items,
     )
     path.write_text(content, encoding="utf-8")
@@ -578,6 +641,15 @@ def score_newspaper_block(block: dict[str, Any], order: int) -> int:
     return score
 
 
+def estimate_reading_time(markdown_body: str) -> int:
+    plain = strip_markdown(markdown_body)
+    if not plain:
+        return 1
+    word_like = re.findall(r"[\u4e00-\u9fff]|[A-Za-z0-9_]+", plain)
+    units = len(word_like)
+    return max(1, math.ceil(units / 260))
+
+
 def build_editorial_layout(path: Path, meta: dict[str, Any]) -> dict[str, Any]:
     raw = path.read_text(encoding="utf-8")
     frontmatter, body = split_frontmatter(raw)
@@ -616,6 +688,39 @@ def build_editorial_layout(path: Path, meta: dict[str, Any]) -> dict[str, Any]:
 
     features = [block for block in ranked_blocks if block["size"] == "feature"][:2]
     briefs = [block for block in ranked_blocks if block["size"] == "brief"][:5]
+    reading_time = estimate_reading_time(body)
+    why_it_matters = extract_description(lead_source or body, min_len=70, max_len=170)
+    lead_block = ranked_blocks[0] if ranked_blocks else None
+    takeaway_candidates = [
+        lead_block.get("summary") if lead_block else "",
+        *highlights,
+        *key_points,
+    ]
+    takeaways = []
+    for item in takeaway_candidates:
+        if not item:
+            continue
+        normalized = str(item).strip()
+        if normalized and normalized not in takeaways:
+            takeaways.append(normalized)
+        if len(takeaways) >= 4:
+            break
+
+    editor_note = (
+        f"Editor prioritized '{ranked_blocks[0]['title']}' as the main lead and kept "
+        f"{len(features)} feature block(s) plus {len(briefs)} brief block(s) for fast scanning."
+        if ranked_blocks
+        else "Editor prepared a single-column lead because the source reads as one continuous story."
+    )
+    priority_map = [
+        {
+            "title": block["title"],
+            "score": block["score"],
+            "size": block["size"],
+            "rank": index + 1,
+        }
+        for index, block in enumerate(ranked_blocks)
+    ]
 
     return {
         "title": meta["title"],
@@ -631,8 +736,14 @@ def build_editorial_layout(path: Path, meta: dict[str, Any]) -> dict[str, Any]:
         "briefs": briefs,
         "highlights": highlights,
         "keyPoints": key_points,
+        "takeaways": takeaways,
+        "whyItMatters": why_it_matters,
+        "editorNote": editor_note,
+        "priorityMap": priority_map,
+        "readingTimeMinutes": reading_time,
         "intro": extract_description(intro_text or body, min_len=80, max_len=220),
         "source": meta["source"],
+        "sourceFormat": meta.get("sourceFormat", "markdown"),
     }
 
 
@@ -697,6 +808,7 @@ def render_frontmatter(frontmatter: dict[str, Any]) -> str:
         "section",
         "topic",
         "slug",
+        "sourceFormat",
         "featured",
         "draft",
     ]
@@ -710,6 +822,39 @@ def render_frontmatter(frontmatter: dict[str, Any]) -> str:
                     lines.append(f"  - {tag}")
             else:
                 lines.append("tags: []")
+            continue
+
+        if isinstance(value, bool):
+            lines.append(f"{key}: {'true' if value else 'false'}")
+        else:
+            lines.append(f'{key}: "{escape_yaml(str(value))}"')
+
+    lines.append("---")
+    return "\n".join(lines)
+
+
+def render_issue_frontmatter(frontmatter: dict[str, Any]) -> str:
+    lines = ["---"]
+    ordered_keys = [
+        "title",
+        "description",
+        "date",
+        "tags",
+        "slug",
+        "featured",
+        "draft",
+        "articles",
+    ]
+
+    for key in ordered_keys:
+        value = frontmatter.get(key)
+        if key in {"tags", "articles"}:
+            if value:
+                lines.append(f"{key}:")
+                for item in value:
+                    lines.append(f"  - {item}")
+            else:
+                lines.append(f"{key}: []")
             continue
 
         if isinstance(value, bool):
@@ -797,7 +942,45 @@ def article_metadata_from_file(paths: SitePaths, path: Path) -> dict[str, Any]:
         "slugPath": relative_no_ext,
         "url": f"/{relative_no_ext}",
         "source": to_display_path(path, paths.root),
+        "sourceFormat": str(fm.get("sourceFormat") or "markdown"),
         "featured": parse_bool(fm.get("featured"), default=False),
+        "draft": parse_bool(fm.get("draft"), default=False),
+    }
+
+
+def issue_metadata_from_file(paths: SitePaths, path: Path) -> dict[str, Any]:
+    raw = path.read_text(encoding="utf-8")
+    fm, body = split_frontmatter(raw)
+
+    fallback_title = extract_first_heading(body) or path.stem.replace("-", " ")
+    parsed_date: date | None = None
+    raw_date = fm.get("date")
+    if isinstance(raw_date, str):
+        try:
+            parsed_date = parse_date_input(raw_date)
+        except ValueError:
+            parsed_date = None
+
+    if parsed_date is None:
+        parsed_date = datetime.fromtimestamp(path.stat().st_mtime).date()
+
+    articles = normalize_tags(fm.get("articles"))
+    relative_no_ext = path.relative_to(paths.content).with_suffix("").as_posix()
+    description = str(fm.get("description") or extract_description(body, min_len=80, max_len=180))
+    tags = normalize_tags(fm.get("tags"))
+
+    return {
+        "title": str(fm.get("title") or fallback_title),
+        "description": description,
+        "date": parsed_date.strftime("%Y-%m-%d"),
+        "slug": str(fm.get("slug") or path.stem),
+        "slugPath": relative_no_ext,
+        "url": f"/{relative_no_ext}",
+        "source": to_display_path(path, paths.root),
+        "featured": parse_bool(fm.get("featured"), default=False),
+        "articles": articles,
+        "count": len(articles),
+        "tags": tags,
         "draft": parse_bool(fm.get("draft"), default=False),
     }
 
@@ -816,6 +999,260 @@ def sort_articles(articles: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def pdf_filename(prefix: str, slug: str) -> str:
+    safe_slug = re.sub(r"[^A-Za-z0-9._-]+", "-", slug).strip("-") or "edition"
+    return f"{prefix}-{safe_slug}.pdf"
+
+
+def register_pdf_fonts() -> str:
+    font_name = "STSong-Light"
+    try:
+        pdfmetrics.getFont(font_name)
+    except KeyError:
+        pdfmetrics.registerFont(UnicodeCIDFont(font_name))
+    return font_name
+
+
+def make_pdf_styles() -> dict[str, ParagraphStyle]:
+    styles = getSampleStyleSheet()
+    font_name = register_pdf_fonts()
+    return {
+        "title": ParagraphStyle(
+            "NewsTitle",
+            parent=styles["Title"],
+            fontName=font_name,
+            fontSize=22,
+            leading=26,
+            alignment=TA_CENTER,
+            textColor=colors.HexColor("#1d1a17"),
+            spaceAfter=8,
+        ),
+        "deck": ParagraphStyle(
+            "NewsDeck",
+            parent=styles["BodyText"],
+            fontName=font_name,
+            fontSize=11,
+            leading=15,
+            alignment=TA_CENTER,
+            textColor=colors.HexColor("#5e5245"),
+            spaceAfter=12,
+        ),
+        "meta": ParagraphStyle(
+            "NewsMeta",
+            parent=styles["BodyText"],
+            fontName=font_name,
+            fontSize=9,
+            leading=12,
+            textColor=colors.HexColor("#6b5d4e"),
+            spaceAfter=6,
+        ),
+        "section": ParagraphStyle(
+            "NewsSection",
+            parent=styles["Heading2"],
+            fontName=font_name,
+            fontSize=14,
+            leading=18,
+            textColor=colors.HexColor("#7b261e"),
+            spaceBefore=10,
+            spaceAfter=6,
+        ),
+        "subsection": ParagraphStyle(
+            "NewsSubsection",
+            parent=styles["Heading3"],
+            fontName=font_name,
+            fontSize=11.5,
+            leading=14,
+            textColor=colors.HexColor("#2e2a26"),
+            spaceBefore=6,
+            spaceAfter=4,
+        ),
+        "body": ParagraphStyle(
+            "NewsBody",
+            parent=styles["BodyText"],
+            fontName=font_name,
+            fontSize=10.3,
+            leading=15.5,
+            textColor=colors.HexColor("#241f1b"),
+            spaceAfter=6,
+        ),
+        "bullet": ParagraphStyle(
+            "NewsBullet",
+            parent=styles["BodyText"],
+            fontName=font_name,
+            fontSize=10,
+            leading=14,
+            leftIndent=8,
+            bulletIndent=0,
+            textColor=colors.HexColor("#241f1b"),
+            spaceAfter=4,
+        ),
+        "note": ParagraphStyle(
+            "NewsNote",
+            parent=styles["BodyText"],
+            fontName=font_name,
+            fontSize=9.2,
+            leading=13,
+            textColor=colors.HexColor("#4f5f68"),
+            backColor=colors.HexColor("#f2ede4"),
+            borderColor=colors.HexColor("#d8cab1"),
+            borderWidth=0.5,
+            borderPadding=8,
+            spaceBefore=6,
+            spaceAfter=8,
+        ),
+    }
+
+
+def paragraph_text(text: str) -> str:
+    escaped = html_escape(text.strip())
+    return escaped.replace("\n", "<br/>")
+
+
+def add_paragraph_block(story: list[Any], lines: list[str], style: ParagraphStyle) -> None:
+    paragraphs = [chunk.strip() for chunk in "\n".join(lines).split("\n\n") if chunk.strip()]
+    for paragraph in paragraphs:
+        story.append(Paragraph(paragraph_text(paragraph), style))
+        story.append(Spacer(1, 2 * mm))
+
+
+def export_article_pdf(paths: SitePaths, article_path: Path, meta: dict[str, Any] | None = None) -> dict[str, Any]:
+    meta = meta or article_metadata_from_file(paths, article_path)
+    layout = build_editorial_layout(article_path, meta)
+    frontmatter, body = split_frontmatter(article_path.read_text(encoding="utf-8"))
+    intro_text, blocks = parse_newspaper_blocks(body)
+    pdf_path = paths.pdf_output / pdf_filename("article", meta["slug"])
+    pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    styles = make_pdf_styles()
+    story: list[Any] = []
+
+    story.append(Paragraph(paragraph_text(meta["title"]), styles["title"]))
+    story.append(Paragraph(paragraph_text(layout.get("deck") or meta.get("description", "")), styles["deck"]))
+    story.append(
+        Paragraph(
+            paragraph_text(
+                f"{meta['date']}  |  {title_case_taxonomy(meta['section'])}  |  {title_case_taxonomy(meta['topic'])}"
+            ),
+            styles["meta"],
+        )
+    )
+    story.append(
+        Paragraph(
+            paragraph_text(
+                f"Reading time {layout.get('readingTimeMinutes', 1)} min  |  Source format {frontmatter.get('sourceFormat', 'markdown')}"
+            ),
+            styles["meta"],
+        )
+    )
+
+    takeaways = layout.get("takeaways") or []
+    if takeaways:
+        story.append(Paragraph("Quick Takeaways", styles["section"]))
+        bullets = [
+            ListItem(Paragraph(paragraph_text(item), styles["bullet"]))
+            for item in takeaways[:4]
+        ]
+        story.append(ListFlowable(bullets, bulletType="bullet", start="circle"))
+        story.append(Spacer(1, 2 * mm))
+
+    story.append(Paragraph("Editor Note", styles["section"]))
+    story.append(Paragraph(paragraph_text(str(layout.get("editorNote") or meta["description"])), styles["note"]))
+
+    if intro_text.strip():
+        story.append(Paragraph("Lead Intro", styles["section"]))
+        add_paragraph_block(story, intro_text.strip().splitlines(), styles["body"])
+
+    if blocks:
+        for block in blocks:
+            block_title = str(block.get("title") or "Section").strip()
+            story.append(Paragraph(paragraph_text(block_title), styles["section"]))
+            add_paragraph_block(story, [line for line in block.get("lines", []) if str(line).strip()], styles["body"])
+    else:
+        story.append(Paragraph("Full Report", styles["section"]))
+        add_paragraph_block(story, body.splitlines(), styles["body"])
+
+    doc = SimpleDocTemplate(
+        str(pdf_path),
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=18 * mm,
+        bottomMargin=18 * mm,
+        title=meta["title"],
+    )
+    doc.build(story)
+    return {
+        "kind": "article",
+        "path": to_display_path(pdf_path, paths.root),
+        "source": to_display_path(article_path, paths.root),
+    }
+
+
+def export_issue_pdf(paths: SitePaths, issue_path: Path, issue_meta: dict[str, Any] | None = None) -> dict[str, Any]:
+    issue_meta = issue_meta or issue_metadata_from_file(paths, issue_path)
+    frontmatter, body = split_frontmatter(issue_path.read_text(encoding="utf-8"))
+    issue_articles = normalize_tags(frontmatter.get("articles"))
+    pdf_path = paths.pdf_output / pdf_filename("issue", issue_meta["slug"])
+    pdf_path.parent.mkdir(parents=True, exist_ok=True)
+    styles = make_pdf_styles()
+    story: list[Any] = []
+
+    story.append(Paragraph(paragraph_text(issue_meta["title"]), styles["title"]))
+    story.append(Paragraph(paragraph_text(issue_meta["description"]), styles["deck"]))
+    story.append(
+        Paragraph(
+            paragraph_text(f"{issue_meta['date']}  |  {issue_meta['count']} story slots"),
+            styles["meta"],
+        )
+    )
+
+    if issue_articles:
+        story.append(Paragraph("Edition Contents", styles["section"]))
+        items: list[ListItem] = []
+        for slug_path in issue_articles:
+            article_path = paths.content / f"{slug_path}.md"
+            if not article_path.exists():
+                continue
+            article_meta = article_metadata_from_file(paths, article_path)
+            line = f"{article_meta['title']} - {article_meta['description']}"
+            items.append(ListItem(Paragraph(paragraph_text(line), styles["bullet"])))
+        if items:
+            story.append(ListFlowable(items, bulletType="1"))
+            story.append(Spacer(1, 3 * mm))
+
+    add_paragraph_block(story, body.splitlines(), styles["body"])
+
+    for slug_path in issue_articles:
+        article_path = paths.content / f"{slug_path}.md"
+        if not article_path.exists():
+            continue
+        article_meta = article_metadata_from_file(paths, article_path)
+        layout = build_editorial_layout(article_path, article_meta)
+        story.append(PageBreak())
+        story.append(Paragraph(paragraph_text(article_meta["title"]), styles["title"]))
+        story.append(Paragraph(paragraph_text(layout.get("deck") or article_meta["description"]), styles["deck"]))
+        story.append(Paragraph(paragraph_text(f"{article_meta['date']}  |  {title_case_taxonomy(article_meta['section'])}"), styles["meta"]))
+        story.append(Paragraph(paragraph_text(str(layout.get("editorNote") or article_meta["description"])), styles["note"]))
+        brief_intro = layout.get("intro") or article_meta["description"]
+        story.append(Paragraph("Story Brief", styles["section"]))
+        story.append(Paragraph(paragraph_text(str(brief_intro)), styles["body"]))
+
+    doc = SimpleDocTemplate(
+        str(pdf_path),
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=18 * mm,
+        bottomMargin=18 * mm,
+        title=issue_meta["title"],
+    )
+    doc.build(story)
+    return {
+        "kind": "issue",
+        "path": to_display_path(pdf_path, paths.root),
+        "source": to_display_path(issue_path, paths.root),
+    }
 
 
 def rebase_relative_url(reference: str, source_dir: Path, target_dir: Path) -> str:
@@ -959,7 +1396,19 @@ def rebuild_indexes(site_root: Path | None = None, limit: int = 12) -> dict[str,
             # Never allow one malformed file to break global index generation.
             continue
 
+    issue_items: list[dict[str, Any]] = []
+    for issue_path in paths.issues.rglob("*.md"):
+        if issue_path.name == "index.md":
+            continue
+        try:
+            meta = issue_metadata_from_file(paths, issue_path)
+            if not meta.get("draft", False):
+                issue_items.append(meta)
+        except Exception:
+            continue
+
     articles = sort_articles(articles)
+    issue_items = sort_articles(issue_items)
     generated_at = datetime.now().isoformat(timespec="seconds")
 
     latest_items = articles[:limit]
@@ -1070,9 +1519,20 @@ def rebuild_indexes(site_root: Path | None = None, limit: int = 12) -> dict[str,
         },
     )
 
+    write_json(
+        paths.generated / "issues.json",
+        {
+            "generatedAt": generated_at,
+            "items": issue_items,
+        },
+    )
+
+    sync_issue_collection_page(paths, issue_items)
+
     return {
         "generatedAt": generated_at,
         "articleCount": len(articles),
+        "issueCount": len(issue_items),
         "latestCount": len(latest_items),
         "featuredCount": len(featured_items),
         "sections": len(sections_rows),
@@ -1116,7 +1576,11 @@ def run_quartz_build(site_root: Path | None = None) -> dict[str, Any]:
     }
 
 
-def publish_article(request: PublishRequest, run_build: bool = True) -> dict[str, Any]:
+def publish_article(
+    request: PublishRequest,
+    run_build: bool = True,
+    run_rebuild: bool = True,
+) -> dict[str, Any]:
     site_root = request.site_root or default_site_root_for_input(request.input_path)
     paths = make_site_paths(site_root)
     ensure_site_skeleton(paths)
@@ -1181,6 +1645,7 @@ def publish_article(request: PublishRequest, run_build: bool = True) -> dict[str
         "section": section,
         "topic": topic,
         "slug": final_slug,
+        "sourceFormat": request.source_format or "markdown",
         "featured": is_featured,
         "draft": is_draft,
     }
@@ -1198,9 +1663,17 @@ def publish_article(request: PublishRequest, run_build: bool = True) -> dict[str
             published_path=output_path,
         )
 
-    indexes_result = rebuild_indexes(site_root=paths.root)
+    pdf_result = export_article_pdf(paths, output_path) if request.export_pdf else None
+
+    indexes_result = (
+        rebuild_indexes(site_root=paths.root)
+        if run_rebuild
+        else {"skipped": True}
+    )
     build_result = (
-        run_quartz_build(site_root=paths.root) if run_build else {"success": True, "skipped": True}
+        run_quartz_build(site_root=paths.root)
+        if run_build
+        else {"success": True, "skipped": True}
     )
 
     return {
@@ -1216,7 +1689,163 @@ def publish_article(request: PublishRequest, run_build: bool = True) -> dict[str
         "collisionResolved": collision,
         "archivedOriginal": archived_original,
         "generated": indexes_result,
+        "pdf": pdf_result,
         "build": build_result,
+        "sourceFormat": request.source_format or "markdown",
+    }
+
+
+def publish_issue(
+    *,
+    requests: list[PublishRequest],
+    title: str | None = None,
+    publish_date: str | None = None,
+    featured: bool = False,
+    site_root: Path | None = None,
+    export_pdf: bool = False,
+) -> dict[str, Any]:
+    if not requests:
+        raise ValueError("At least one input is required to publish an issue.")
+
+    effective_site_root = site_root or requests[0].site_root or default_site_root_for_input(requests[0].input_path)
+    paths = make_site_paths(effective_site_root)
+    ensure_site_skeleton(paths)
+
+    article_results: list[dict[str, Any]] = []
+    article_metas: list[dict[str, Any]] = []
+    archived_originals: list[str] = []
+
+    for request in requests:
+        request.site_root = effective_site_root
+        result = publish_article(request=request, run_build=False, run_rebuild=False)
+        article_results.append(result)
+        article_path = paths.content / f"{result['output'].removeprefix('content/')}"
+        article_metas.append(article_metadata_from_file(paths, article_path))
+        if result.get("archivedOriginal"):
+            archived_originals.append(str(result["archivedOriginal"]))
+
+    article_metas = sort_articles(article_metas)
+    issue_day = parse_date_input(publish_date) if publish_date else parse_date_input(article_metas[0]["date"])
+    date_str = issue_day.strftime("%Y-%m-%d")
+
+    dominant_section = article_metas[0]["section"] if article_metas else "notes"
+    merged_tags: list[str] = []
+    seen_tags: set[str] = set()
+    for meta in article_metas:
+        for tag in meta.get("tags", []):
+            if tag in seen_tags:
+                continue
+            merged_tags.append(tag)
+            seen_tags.add(tag)
+    if not merged_tags:
+        merged_tags.append(dominant_section)
+
+    topic = article_metas[0]["topic"] if article_metas else dominant_section
+    issue_title = title or f"{date_str} edition"
+    issue_description = extract_description(
+        " ".join(meta["description"] for meta in article_metas),
+        min_len=80,
+        max_len=180,
+    )
+
+    issue_slug = f"{date_str}-{slug_fragment(issue_title)}"
+    year_dir = str(issue_day.year)
+    month_dir = f"{issue_day.month:02d}"
+    target_dir = paths.issues / year_dir / month_dir
+    target_dir.mkdir(parents=True, exist_ok=True)
+    final_slug, collision = resolve_unique_slug(target_dir, issue_slug)
+    issue_path = target_dir / f"{final_slug}.md"
+
+    lead = article_metas[0] if article_metas else None
+    feature_articles = article_metas[1:3]
+    brief_articles = article_metas[3:]
+    issue_body_lines = [
+        f"## Lead Story",
+        "",
+    ]
+    if lead:
+        issue_body_lines.extend(
+            [
+                f"### [{lead['title']}](../../../{lead['slugPath']})",
+                "",
+                lead["description"],
+                "",
+            ]
+        )
+
+    if feature_articles:
+        issue_body_lines.extend(["## Feature Desk", ""])
+        for item in feature_articles:
+            issue_body_lines.extend(
+                [
+                    f"- [{item['title']}](../../../{item['slugPath']}) - {item['description']}",
+                ]
+            )
+        issue_body_lines.append("")
+
+    if brief_articles:
+        issue_body_lines.extend(["## Brief Wire", ""])
+        for item in brief_articles:
+            issue_body_lines.extend(
+                [
+                    f"- [{item['title']}](../../../{item['slugPath']})",
+                ]
+            )
+        issue_body_lines.append("")
+
+    issue_body_lines.extend(
+        [
+            "## Editorial Notes",
+            "",
+            f"- This edition gathers {len(article_metas)} published story draft(s) into one navigable issue.",
+            f"- Lead priority falls on **{lead['title']}**." if lead else "- Lead priority will appear after the first article is published.",
+            f"- Shared topic focus: **{title_case_taxonomy(topic)}**.",
+            "",
+            "## Contents",
+            "",
+        ]
+    )
+    for index, meta in enumerate(article_metas, start=1):
+        issue_body_lines.append(f"{index}. [{meta['title']}](../../../{meta['slugPath']})")
+
+    issue_frontmatter = {
+        "title": issue_title,
+        "description": issue_description,
+        "date": date_str,
+        "tags": merged_tags,
+        "slug": final_slug,
+        "featured": featured,
+        "draft": False,
+        "articles": [meta["slugPath"] for meta in article_metas],
+    }
+    issue_body = "\n".join(issue_body_lines).strip() + "\n"
+    issue_path.write_text(
+        f"{render_issue_frontmatter(issue_frontmatter)}\n\n{issue_body}",
+        encoding="utf-8",
+    )
+
+    indexes_result = rebuild_indexes(site_root=paths.root)
+    build_result = run_quartz_build(site_root=paths.root)
+    pdf_result = export_issue_pdf(paths, issue_path) if export_pdf else None
+
+    return {
+        "ok": build_result.get("success", False),
+        "siteRoot": str(paths.root),
+        "issue": {
+            "title": issue_title,
+            "output": to_display_path(issue_path, paths.root),
+            "slug": final_slug,
+            "url": f"/issues/{year_dir}/{month_dir}/{final_slug}",
+            "collisionResolved": collision,
+        },
+        "articles": article_results,
+        "archivedOriginals": archived_originals,
+        "generated": indexes_result,
+        "pdf": pdf_result,
+        "build": build_result,
+        "tags": merged_tags,
+        "topic": topic,
+        "section": dominant_section,
     }
 
 
@@ -1230,6 +1859,7 @@ def add_common_arguments(parser: argparse.ArgumentParser, include_input: bool = 
     parser.add_argument("--date", default=None, help="Publish date in YYYY-MM-DD")
     parser.add_argument("--featured", action="store_true", help="Mark as featured article")
     parser.add_argument("--topic", default=None, help="Topic name override")
+    parser.add_argument("--export-pdf", action="store_true", help="Also export a printable PDF")
     parser.add_argument(
         "--site-root",
         default=None,
@@ -1241,7 +1871,16 @@ __all__ = [
     "PublishRequest",
     "ENGINE_ROOT",
     "ensure_site_skeleton",
+    "make_site_paths",
+    "normalize_tags",
+    "parse_bool",
     "publish_article",
+    "publish_issue",
     "rebuild_indexes",
     "add_common_arguments",
+    "split_frontmatter",
+    "article_metadata_from_file",
+    "issue_metadata_from_file",
+    "export_article_pdf",
+    "export_issue_pdf",
 ]

@@ -23,6 +23,18 @@ interface FeaturedPayload {
   items: ArticleSummary[]
 }
 
+interface IssueSummary {
+  title: string
+  description: string
+  date: string
+  slugPath: string
+  count: number
+}
+
+interface IssuesPayload {
+  items: IssueSummary[]
+}
+
 interface SectionRow {
   section: string
   count: number
@@ -95,8 +107,10 @@ export default (() => {
     const sections = loadJson<SectionsPayload>("sections.json", { sections: [] }).sections
     const tags = loadJson<TagsPayload>("tags.json", { tags: [] }).tags
     const archives = loadJson<ArchivesPayload>("archives.json", { entries: [] }).entries
+    const issues = loadJson<IssuesPayload>("issues.json", { items: [] }).items
 
     const hero = featured[0] ?? latest[0]
+    const latestIssue = issues[0]
     const remainingStories = latest.filter((item) => item.slugPath !== hero?.slugPath)
     const supportingStories = remainingStories.slice(0, 2)
     const newsWire = remainingStories.slice(2, 8)
@@ -133,9 +147,27 @@ export default (() => {
           <div class="issue-box">
             <p class="issue-label">Lead Date</p>
             <strong>{hero?.date ?? "Pending"}</strong>
-            <span>{latest.length} stories in circulation</span>
+            <span>{latestIssue ? `${latestIssue.count} stories in latest issue` : `${latest.length} stories in circulation`}</span>
           </div>
         </div>
+
+        {latestIssue ? (
+          <section class="issue-strip">
+            <article class="issue-card">
+              <p class="eyebrow">Latest Issue</p>
+              <h3>
+                <a class="internal" href={toLink(currentSlug, latestIssue.slugPath)}>
+                  {latestIssue.title}
+                </a>
+              </h3>
+              <p>{latestIssue.description}</p>
+              <div class="story-meta">
+                <span>{latestIssue.date}</span>
+                <span>{latestIssue.count} stories</span>
+              </div>
+            </article>
+          </section>
+        ) : null}
 
         {hero ? (
           <section class="front-grid">

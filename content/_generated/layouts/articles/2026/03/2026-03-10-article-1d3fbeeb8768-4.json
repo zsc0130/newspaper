@@ -25,6 +25,22 @@
   "keyPoints": [
     "Main Story"
   ],
+  "takeaways": [
+    "一份研究计划常常包含背景、差异、挑战、方法、价值几种信息。 如果把它们按顺序排开，读者只能得到“信息存在”；如果先做版面判断，读者才会得到“信息优先级”。 这次试验里，系统重点关注三个问题： 1. 哪一段最能代表研究核心 2. 哪些挑战适合成为次重点卡片 3. 哪些背景信息应该被压缩到 brief...",
+    "Main Story"
+  ],
+  "whyItMatters": "一份研究计划常常包含背景、差异、挑战、方法、价值几种信息。 如果把它们按顺序排开，读者只能得到“信息存在”；如果先做版面判断，读者才会得到“信息优先级”。 这次试验里，系统重点关注三个问题： 1. 哪一段最能代表研究核心 2. 哪些挑战适合成为次重点卡片 3. 哪些背景信息应该被压缩到 brief 区或边栏 这并不只是美学选择...",
+  "editorNote": "Editor prioritized 'Main Story' as the main lead and kept 0 feature block(s) plus 0 brief block(s) for fast scanning.",
+  "priorityMap": [
+    {
+      "title": "Main Story",
+      "score": 30,
+      "size": "lead",
+      "rank": 1
+    }
+  ],
+  "readingTimeMinutes": 1,
   "intro": "一份研究计划常常包含背景、差异、挑战、方法、价值几种信息。 如果把它们按顺序排开，读者只能得到“信息存在”；如果先做版面判断，读者才会得到“信息优先级”。 这次试验里，系统重点关注三个问题： 1. 哪一段最能代表研究核心 2. 哪些挑战适合成为次重点卡片 3. 哪些背景信息应该被压缩到 brief 区或边栏 这并不只是美学选择，而是帮助研究者在阅读自己的稿件时，迅速看见真正重要的句子。",
-  "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-4.md"
+  "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-4.md",
+  "sourceFormat": "markdown"
 }

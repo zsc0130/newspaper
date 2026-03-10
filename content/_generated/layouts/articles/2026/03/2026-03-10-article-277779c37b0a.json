@@ -25,6 +25,22 @@
   "keyPoints": [
     "Main Story"
   ],
+  "takeaways": [
+    "如果只有最新文章流，读者会把站点理解成时间线。 如果有栏目、专题和归档，读者才会把站点理解成编辑过的知识空间。 这也是这个项目保留多层导引页的原因： 同一篇文章可以因为主题被找到，也可以因为时间、栏目或标签再次进入阅读现场。",
+    "Main Story"
+  ],
+  "whyItMatters": "如果只有最新文章流，读者会把站点理解成时间线。 如果有栏目、专题和归档，读者才会把站点理解成编辑过的知识空间。 这也是这个项目保留多层导引页的原因： 同一篇文章可以因为主题被找到，也可以因为时间、栏目或标签再次进入阅读现场。",
+  "editorNote": "Editor prioritized 'Main Story' as the main lead and kept 0 feature block(s) plus 0 brief block(s) for fast scanning.",
+  "priorityMap": [
+    {
+      "title": "Main Story",
+      "score": 12,
+      "size": "lead",
+      "rank": 1
+    }
+  ],
+  "readingTimeMinutes": 1,
   "intro": "如果只有最新文章流，读者会把站点理解成时间线。 如果有栏目、专题和归档，读者才会把站点理解成编辑过的知识空间。 这也是这个项目保留多层导引页的原因： 同一篇文章可以因为主题被找到，也可以因为时间、栏目或标签再次进入阅读现场。",
-  "source": "content/articles/2026/03/2026-03-10-article-277779c37b0a.md"
+  "source": "content/articles/2026/03/2026-03-10-article-277779c37b0a.md",
+  "sourceFormat": "markdown"
 }

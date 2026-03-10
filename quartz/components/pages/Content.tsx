@@ -32,6 +32,11 @@ interface EditorialPayload {
   briefs?: EditorialBlock[]
   highlights?: string[]
   keyPoints?: string[]
+  takeaways?: string[]
+  whyItMatters?: string
+  editorNote?: string
+  readingTimeMinutes?: number
+  priorityMap?: Array<{ title: string; score: number; size: string; rank: number }>
   intro?: string
   source?: string
 }
@@ -181,10 +186,12 @@ export default (() => {
     const briefs = editorial?.briefs ?? []
     const highlights = editorial?.highlights ?? []
     const keyPoints = editorial?.keyPoints ?? []
+    const takeaways = editorial?.takeaways ?? []
+    const whyItMatters = editorial?.whyItMatters ?? intro
+    const editorNote = editorial?.editorNote ?? deck
+    const readingTime = editorial?.readingTimeMinutes ?? 1
     const quickHighlights = (highlights.length > 0 ? highlights : [intro || deck]).filter(Boolean).slice(0, 3)
-    const essentialPoints = (keyPoints.length > 0 ? keyPoints : features.map((item) => item.title))
-      .filter(Boolean)
-      .slice(0, 4)
+    const takeawayList = (takeaways.length > 0 ? takeaways : quickHighlights).filter(Boolean).slice(0, 4)
 
     return (
       <article class={classNames(displayClass, ...baseClasses, "newspaper-article")}>
@@ -216,6 +223,7 @@ export default (() => {
                 Topic: {labelize(topic)}
               </a>
               <span>Filed {dateLabel}</span>
+              <span>{readingTime} min read</span>
             </div>
             {tags.length > 0 ? (
               <ul class="tag-ribbon">
@@ -235,13 +243,13 @@ export default (() => {
           <article class="guide-card guide-intro">
             <p class="story-kicker">Quick Guide</p>
             <h2>先看这里</h2>
-            <p>{intro || deck || "先抓住主题、重点与跳读路线，再进入全文。"}</p>
+            <p>{whyItMatters || intro || deck || "先抓住主题、重点与跳读路线，再进入全文。"}</p>
           </article>
 
           <article class="guide-card">
             <p class="story-kicker">抓住这几件事</p>
             <ol class="guide-points">
-              {essentialPoints.map((item, index) => (
+              {takeawayList.map((item, index) => (
                 <li key={`essential-${index}`}>{item}</li>
               ))}
             </ol>
@@ -302,6 +310,13 @@ export default (() => {
                 ))}
               </ul>
             </div>
+
+            {editorNote ? (
+              <div class="briefing-block">
+                <p class="story-kicker">Editor Note</p>
+                <p>{editorNote}</p>
+              </div>
+            ) : null}
 
             {keyPoints.length > 0 ? (
               <div class="briefing-block">

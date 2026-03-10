@@ -1,11 +1,14 @@
 # NewsPaper
 
-This project is a Quartz 4 site plus an automated publishing pipeline for turning markdown into a newspaper-style website.
-You can publish from a markdown file or plain text with one command, and it will:
+This project is a Quartz 4 site plus an automated publishing pipeline for turning markdown, LaTeX, plain text, or a small bundle of source files into a newspaper-style website.
+You can publish from a source file or instruction with one command, and it will:
 
 - normalize/complete frontmatter,
 - archive article to `content/articles/YYYY/MM/slug.md`,
+- optionally group several stories into `content/issues/YYYY/MM/slug.md`,
 - rebuild homepage/tag/section/archive data,
+- generate editorial layout metadata,
+- optionally export printable PDFs,
 - run `npx quartz build` automatically.
 
 ## 1) Project Purpose
@@ -17,11 +20,13 @@ Turn AI-generated markdown into a humanist, modern newspaper-style Quartz site w
 - Node.js: `>=22`
 - npm: `>=10.9.2`
 - Python: `>=3.9`
+- Python PDF packages: `reportlab`, `pypdf`, `pdfplumber`
 
 ## 3) Install
 
 ```bash
 npm install
+python3 -m pip install reportlab pypdf pdfplumber
 ```
 
 If you want the generated data to match the committed sample content immediately:
@@ -44,6 +49,18 @@ This ensures all generated data files exist under `content/_generated/`.
 
 ```bash
 ./publish /path/to/project/b.md
+```
+
+Natural-language entry also works:
+
+```bash
+./publish "把 /path/to/project/b.md 变成报纸并导出pdf"
+```
+
+Multiple file inputs automatically become one issue:
+
+```bash
+./publish /path/to/project/a.md /path/to/project/b.tex --title "March Research Edition" --export-pdf
 ```
 
 You can also use the globally installed command from any directory or any CLI:
@@ -96,6 +113,7 @@ Optional flags:
 - `--date` (`YYYY-MM-DD`)
 - `--featured`
 - `--topic`
+- `--export-pdf`
 - `--keep-original` (copy source into `inbox/processed/` instead of moving)
 - `--site-root` (override target site root explicitly)
 
@@ -110,8 +128,45 @@ Optional flags:
 - `--date`
 - `--featured`
 - `--topic`
+- `--export-pdf`
 
-### C. Shell shortcut
+### C. Publish from LaTeX
+
+```bash
+python3 tools/publish_from_tex.py --input draft.tex --export-pdf
+```
+
+Optional flags:
+
+- `--section`
+- `--tags`
+- `--title`
+- `--date`
+- `--featured`
+- `--topic`
+- `--keep-original`
+- `--site-root`
+
+### D. Publish multiple sources as one issue
+
+```bash
+python3 tools/publish_issue.py note.md derivation.tex --title "March Research Edition" --keep-original --export-pdf
+```
+
+### E. Natural-language publish
+
+```bash
+python3 tools/publish_natural.py "把 /path/to/project/note.md 变成报纸并导出pdf"
+```
+
+### F. Export PDF from existing content
+
+```bash
+python3 tools/export_pdf.py --article content/articles/2026/03/example.md
+python3 tools/export_pdf.py --latest-issue
+```
+
+### G. Shell shortcut
 
 ```bash
 ./publish_newspaper.sh latest.md learning rl,policy-gradient
@@ -177,6 +232,10 @@ content/
     YYYY/
       MM/
         article-slug.md
+  issues/
+    YYYY/
+      MM/
+        edition-slug.md
   sections/
     learning.md
     coding.md
@@ -192,16 +251,25 @@ content/
     tags.json
     sections.json
     featured.json
+    issues.json
     layouts/
       articles/YYYY/MM/slug.json
 
 inbox/
   processed/
 
+output/
+  pdf/
+
 tools/
+  editorial_ai.py
   publish_lib.py
   publish_from_md.py
+  publish_from_tex.py
   publish_from_text.py
+  publish_issue.py
+  publish_natural.py
+  export_pdf.py
   rebuild_indexes.py
 
 publish_newspaper.sh
@@ -246,6 +314,7 @@ Rules implemented:
 - `content/_generated/tags.json`
 - `content/_generated/sections.json`
 - `content/_generated/featured.json`
+- `content/_generated/issues.json`
 - `content/_generated/layouts/articles/YYYY/MM/slug.json`
 
 Sorting is by `date` descending with fallback logic for missing fields.
@@ -259,6 +328,9 @@ Article pages now render in a newspaper-style layout instead of a plain blog pos
 - lead story block
 - secondary feature blocks
 - brief cards
+- why-it-matters intro
+- editor note
+- reading-time hint
 - section/topic rail
 - full report area
 
@@ -279,14 +351,41 @@ Meaning:
 - `P2`: secondary priority, likely becomes feature block
 - `P3`: lower priority, more likely to become brief/background material
 
-## 11) AI-Agent Integration
+## 11) Extra Modes
+
+The current pipeline now supports:
+
+- `markdown -> article`
+- `latex -> article`
+- `multiple files -> issue`
+- `article -> pdf`
+- `issue -> pdf`
+- `natural language -> publish command`
+
+LaTeX input is converted into markdown before publication, with support for:
+
+- `\\title`
+- `\\section / \\subsection`
+- list environments
+- common inline emphasis commands
+- inline and display math blocks
+
+## 12) AI-Agent Integration
 
 Any local AI agent can call these stable CLI interfaces:
 
 - publish markdown:
   - `python3 tools/publish_from_md.py --input <file> --section <section> --tags <tags>`
+- publish LaTeX:
+  - `python3 tools/publish_from_tex.py --input <file.tex> --export-pdf`
 - publish plain text:
   - `python3 tools/publish_from_text.py --title <title> --text <text> --section <section> --tags <tags>`
+- publish one issue from multiple sources:
+  - `python3 tools/publish_issue.py <file-a> <file-b> --title <issue-title>`
+- publish from natural language:
+  - `python3 tools/publish_natural.py "把 <file> 变成报纸并导出pdf"`
+- export existing PDF:
+  - `python3 tools/export_pdf.py --latest-issue`
 - rebuild all indexes:
   - `python3 tools/rebuild_indexes.py`
 
@@ -303,7 +402,7 @@ If the source markdown lives outside this repository, output still goes to the s
 <source-project>/newspaper/
 ```
 
-## 12) FAQ
+## 13) FAQ
 
 ### Q1: Build fails with `npx quartz build` not found or missing deps
 
@@ -333,3 +432,11 @@ Check:
 2. GitHub Pages source is set to `GitHub Actions`
 3. `npm install` succeeds in CI
 4. `tools/rebuild_indexes.py` runs without local-only paths
+
+### Q6: PDF export fails
+
+Check:
+
+1. `reportlab`, `pypdf`, and `pdfplumber` are installed
+2. the target article or issue markdown file already exists
+3. the output directory `<site-root>/output/pdf/` is writable

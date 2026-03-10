@@ -23,13 +23,13 @@ def main() -> int:
     args = parser.parse_args()
     input_path = Path(args.input)
     if not input_path.is_absolute():
-        input_path = (ENGINE_ROOT / input_path).resolve()
+        input_path = (Path.cwd() / input_path).resolve()
 
     site_root = None
     if args.site_root:
         site_root = Path(args.site_root)
         if not site_root.is_absolute():
-            site_root = (ENGINE_ROOT / site_root).resolve()
+            site_root = (Path.cwd() / site_root).resolve()
 
     if not input_path.exists():
         print(
@@ -54,6 +54,8 @@ def main() -> int:
             topic=args.topic,
             keep_original=args.keep_original,
             site_root=site_root,
+            source_format="markdown",
+            export_pdf=args.export_pdf,
         )
         result = publish_article(request=request, run_build=True)
         print(json.dumps(result, ensure_ascii=False, indent=2))

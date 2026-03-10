@@ -21,7 +21,7 @@ def main() -> int:
     if args.site_root:
         site_root = Path(args.site_root)
         if not site_root.is_absolute():
-            site_root = (ENGINE_ROOT / site_root).resolve()
+            site_root = (Path.cwd() / site_root).resolve()
 
     title = args.title
     if not title:
@@ -42,6 +42,8 @@ def main() -> int:
             topic=args.topic,
             keep_original=True,
             site_root=site_root,
+            source_format="text",
+            export_pdf=args.export_pdf,
         )
         result = publish_article(request=request, run_build=True)
         print(json.dumps(result, ensure_ascii=False, indent=2))

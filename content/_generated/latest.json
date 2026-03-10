@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-03-10T23:44:10",
+  "generatedAt": "2026-03-11T01:46:33",
   "items": [
     {
       "title": "编辑台便笺：为什么保留栏目、专题与归档",
@@ -16,6 +16,7 @@
       "slugPath": "articles/2026/03/2026-03-10-article-277779c37b0a",
       "url": "/articles/2026/03/2026-03-10-article-277779c37b0a",
       "source": "content/articles/2026/03/2026-03-10-article-277779c37b0a.md",
+      "sourceFormat": "markdown",
       "featured": false,
       "draft": false
     },
@@ -33,6 +34,7 @@
       "slugPath": "articles/2026/03/2026-03-10-article-1d3fbeeb8768",
       "url": "/articles/2026/03/2026-03-10-article-1d3fbeeb8768",
       "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768.md",
+      "sourceFormat": "markdown",
       "featured": true,
       "draft": false
     },
@@ -51,6 +53,7 @@
       "slugPath": "articles/2026/03/2026-03-10-article-1d3fbeeb8768-4",
       "url": "/articles/2026/03/2026-03-10-article-1d3fbeeb8768-4",
       "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-4.md",
+      "sourceFormat": "markdown",
       "featured": true,
       "draft": false
     },
@@ -69,6 +72,7 @@
       "slugPath": "articles/2026/03/2026-03-10-article-1d3fbeeb8768-2",
       "url": "/articles/2026/03/2026-03-10-article-1d3fbeeb8768-2",
       "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-2.md",
+      "sourceFormat": "markdown",
       "featured": false,
       "draft": false
     },
@@ -87,6 +91,7 @@
       "slugPath": "articles/2026/03/2026-03-10-article-1d3fbeeb8768-3",
       "url": "/articles/2026/03/2026-03-10-article-1d3fbeeb8768-3",
       "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-3.md",
+      "sourceFormat": "markdown",
       "featured": false,
       "draft": false
     }

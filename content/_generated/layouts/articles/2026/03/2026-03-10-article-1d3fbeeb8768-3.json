@@ -25,6 +25,22 @@
   "keyPoints": [
     "Main Story"
   ],
+  "takeaways": [
+    "如果未来要让其他 AI 代理稳定调用一套发布引擎，最重要的不是“功能多”，而是“协议清楚”。 因此整个系统被拆成了三层： 1. Python 负责内容整理与归档 2. Shell 负责单命令入口 3. Quartz 负责最终渲染与站点生成 这种分层有一个直接好处：不论上层是本地...",
+    "Main Story"
+  ],
+  "whyItMatters": "如果未来要让其他 AI 代理稳定调用一套发布引擎，最重要的不是“功能多”，而是“协议清楚”。 因此整个系统被拆成了三层： 1. Python 负责内容整理与归档 2. Shell 负责单命令入口 3. Quartz 负责最终渲染与站点生成 这种分层有一个直接好处：不论上层是本地 AI、CLI、skill，还是别的自动化工具，...",
+  "editorNote": "Editor prioritized 'Main Story' as the main lead and kept 0 feature block(s) plus 0 brief block(s) for fast scanning.",
+  "priorityMap": [
+    {
+      "title": "Main Story",
+      "score": 13,
+      "size": "lead",
+      "rank": 1
+    }
+  ],
+  "readingTimeMinutes": 1,
   "intro": "如果未来要让其他 AI 代理稳定调用一套发布引擎，最重要的不是“功能多”，而是“协议清楚”。 因此整个系统被拆成了三层： 1. Python 负责内容整理与归档 2. Shell 负责单命令入口 3. Quartz 负责最终渲染与站点生成 这种分层有一个直接好处：不论上层是本地 AI、CLI、skill，还是别的自动化工具， 它们都只需要学会调用稳定命令，而不必理解站点内部细节。",
-  "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-3.md"
+  "source": "content/articles/2026/03/2026-03-10-article-1d3fbeeb8768-3.md",
+  "sourceFormat": "markdown"
 }
