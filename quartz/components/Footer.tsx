@@ -1,3 +1,5 @@
+// @ts-ignore
+import headingLinksScript from "./scripts/headingLinks.inline"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import style from "./styles/footer.scss"
 import { version } from "../../package.json"
@@ -17,6 +19,7 @@ export default ((opts?: Options) => {
           {i18n(cfg.locale).components.footer.createdWith}{" "}
           <a href="https://quartz.jzhao.xyz/">Quartz v{version}</a> © {year}
         </p>
+        <p class="footer-support-note">This project is also supported by SC.</p>
         <ul>
           {Object.entries(links).map(([text, link]) => (
             <li>
@@ -29,5 +32,7 @@ export default ((opts?: Options) => {
   }
 
   Footer.css = style
+  Footer.beforeDOMLoaded = headingLinksScript
+  Footer.afterDOMLoaded = headingLinksScript
   return Footer
 }) satisfies QuartzComponentConstructor

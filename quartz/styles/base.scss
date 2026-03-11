@@ -377,17 +377,17 @@ h3,
 h4,
 h5,
 h6 {
-  &[id] > a[href^="#"] {
-    margin: 0 0.5rem;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    transform: translateY(-0.1rem);
-    font-family: var(--codeFont);
-    user-select: none;
+  &.clickable-heading {
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 0.18rem;
+    }
   }
 
-  &[id]:hover > a {
-    opacity: 1;
+  &[id] > a[href^="#"] {
+    display: none;
   }
 
   &:not([id]) > a[role="anchor"] {
