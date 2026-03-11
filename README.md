@@ -381,6 +381,7 @@ The left sidebar includes a `Hover Focus` panel with:
 - a larger custom pointer cursor for visual tracking
 - `Alt/Option` lock for the current sentence and `Esc` to release it
 - gentle local de-emphasis for surrounding text so the current line stands out without flattening the whole page
+- term hover explanations in the article sidebar via `Term Lens`
 
 This is intended as an ADHD-friendly reading aid for dense pages and long articles.
 

@@ -4,6 +4,8 @@ import { Root, RootContent } from "hast"
 import { ComponentChildren } from "preact"
 // @ts-ignore
 import readingAidScript from "../scripts/newspaperReading.inline"
+// @ts-ignore
+import termLensScript from "../scripts/termLens.inline"
 import { htmlToJsx } from "../../util/jsx"
 import { clone } from "../../util/clone"
 import { classNames } from "../../util/lang"
@@ -384,6 +386,13 @@ export default (() => {
               </div>
             ) : null}
 
+            <div class="sidebar-panel term-lens-panel" data-term-lens-panel>
+              <p class="story-kicker">Term Lens</p>
+              <strong class="term-lens-title">悬停术语</strong>
+              <p class="term-lens-definition">把鼠标停在正文里的术语上，这里会出现一句解释。</p>
+              <p class="term-lens-note">优先识别方法名、缩写、轨迹与学习相关常用词。</p>
+            </div>
+
             <div class="sidebar-panel">
               <p class="story-kicker">Section Desk</p>
               <a class="internal" href={toLink(currentSlug, `sections/${section}`)}>
@@ -413,7 +422,7 @@ export default (() => {
   }
 
   Content.css = style
-  Content.beforeDOMLoaded = readingAidScript
-  Content.afterDOMLoaded = readingAidScript
+  Content.beforeDOMLoaded = `${readingAidScript}\n${termLensScript}`
+  Content.afterDOMLoaded = `${readingAidScript}\n${termLensScript}`
   return Content
 }) satisfies QuartzComponentConstructor

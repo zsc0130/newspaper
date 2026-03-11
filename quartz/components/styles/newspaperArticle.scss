@@ -456,6 +456,33 @@ article.newspaper-article {
     }
   }
 
+  .term-lens-panel {
+    .term-lens-title {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 1rem;
+      line-height: 1.25;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+    }
+
+    .term-lens-definition,
+    .term-lens-note {
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .term-lens-definition {
+      font-size: 0.93rem;
+      color: var(--ink);
+    }
+
+    .term-lens-note {
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  }
+
   .jump-panel {
     ol {
       margin-top: 0.2rem;
@@ -533,6 +560,30 @@ article.newspaper-article {
       border-left: 2px solid rgba(123, 38, 30, 0.3);
       padding: 0.75rem 0.95rem;
       margin: 0.75rem 0;
+    }
+
+    .term-lens-term {
+      display: inline;
+      border-bottom: 1px dotted rgba(123, 38, 30, 0.34);
+      background: rgba(123, 38, 30, 0.06);
+      border-radius: 0.25em;
+      padding: 0 0.04em;
+      transition:
+        background 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease,
+        color 0.16s ease;
+      cursor: help;
+    }
+
+    .term-lens-term:hover,
+    .term-lens-term:focus-visible,
+    .term-lens-term.is-active {
+      background: rgba(123, 38, 30, 0.14);
+      border-bottom-color: rgba(123, 38, 30, 0.56);
+      box-shadow: 0 8px 16px -14px rgba(69, 43, 22, 0.28);
+      color: var(--accent);
+      outline: none;
     }
   }
 
